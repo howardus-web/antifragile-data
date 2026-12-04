@@ -14,27 +14,27 @@ Per-ticker MaxDate lag to master max (days) [larger = more stale]:
 - ALLW: 0
 - BRK-B: 0
 - BTAL: 0
-- CADUSD=X: 0
-- CSNDX: 0
 - CTA: 0
 - DBMF: 0
-- DBMFE: 0
-- DTLA: 0
-- EURUSD=X: 0
 - GLD: 0
 - HGER: 0
 - IEF: 0
-- IGLN: 0
-- IUES: 0
-- IUHC: 0
 - QBTL: 0
 - QQQ: 0
 - SPY: 0
 - TLT: 0
-- TWD=X: 0
 - XLE: 0
 - XLP: 0
 - XLV: 0
+- CADUSD=X: -1
+- CSNDX: -1
+- DBMFE: -1
+- DTLA: -1
+- EURUSD=X: -1
+- IGLN: -1
+- IUES: -1
+- IUHC: -1
+- TWD=X: -1
 
 Top missing ratios in FULL matrix (often just late inception):
 - DBMFE: 94.107%
