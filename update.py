@@ -44,6 +44,11 @@ tickers_us = [
     # （Euronext Paris, EUR），QBTL＝BTAL-like S5 base 載具（TSX, CAD）。存當地幣報價，
     # USD 換算在 MAS 消費端用下方 EURUSD=X／CADUSD=X（FX Production Data Contract）。
     "DBMFE.PA","QBTL.TO",
+    # 2026-12 CDA（conditional equity composition rule，MAS cda_rule.py）：
+    #   UUP     ＝ sensor 觀測資產（美股掛牌、USD；不是排名資產、不是持有載具）。GLD 早已在上面。
+    #   IUCS.L  ＝ XLP role 的執行載具（iShares S&P 500 Consumer Staples Sector UCITS ETF，
+    #             ISIN IE00B40B8R38，LSE USD 線）。XLV role 的 IUHC.L 已在上面。
+    "UUP","IUCS.L",
 ]
 # 2026-07：新增 IUHC.L — CDE_XLV pilot execution vehicle（spec v1.5 §4.1，XLV→IUHC）。
 # 註：TWD=X 已移出 yfinance 清單，改由下方 update_twd_fx() 以 CBC 增量合併更新。
@@ -58,6 +63,7 @@ yf_rename = {
     "IUES.L":    "IUES",
     "DTLA.L":    "DTLA",
     "IUHC.L":    "IUHC",
+    "IUCS.L":    "IUCS",
     "DBMFE.PA":  "DBMFE",
     "QBTL.TO":   "QBTL",
     "00679B.TWO": "00679B.TW",
@@ -222,6 +228,7 @@ def update_twd_fx():
 # MAS 端（vehicle_registry.py）缺檔／缺值／超過 4 個工作日未更新一律 fail closed。
 
 import json
+import hashlib
 from datetime import date, timedelta
 
 FX_CONTRACT = {
@@ -344,6 +351,177 @@ def update_contract_fx():
         json.dump(prov, f, indent=1, sort_keys=True)
 
 
+# ============================================================
+# DTB3：FRED 3-Month Treasury Bill Secondary Market Rate, Discount Basis（MAS CDA sensor 的現金基準）
+# ============================================================
+# Production Data Contract（Owner 2026-12-06 核准 O2）：
+#   - 唯一來源＝FRED fredgraph CSV；沒有第二來源、不猜值。
+#   - 原樣保存：observation_date、百分比單位、FRED 的空值列（債市休市日）一律不改、不補。
+#   - 放在 rates/DTB3.csv（不在 us/，不進股票價格矩陣；build_matrix.py 只掃 us/ 與 tw/）。
+#   - 每次整份重抓；通過結構驗證才覆寫。抓不到或驗證不過 → 保留既有檔、印警告、不讓整個
+#     Action 失敗（價格照常更新）；MAS 月末若因此缺所需觀測，會在 Step 0 向同一來源再抓一次，
+#     仍缺就 BLOCK。
+#   - rates/_dtb3_provenance.json 記錄來源、抓取時間、雜湊、涵蓋範圍與相對前一份的修訂。
+DTB3_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTB3"
+DTB3_PATH = "rates/DTB3.csv"
+DTB3_PROVENANCE_PATH = "rates/_dtb3_provenance.json"
+DTB3_HEADER = "observation_date,DTB3"
+
+
+def _parse_dtb3(text: str) -> list:
+    """FRED CSV → [(date_str, value_str)]；結構不對就 raise。value_str 為 '' 表示 FRED 空值。
+    數值必須是有限實數（NaN／inf／-inf 一律拒絕——float('nan')、float('inf') 都能通過 float()，
+    所以要另外檢查）。不對利率設任何經濟上下限。"""
+    lines = [ln.strip() for ln in text.replace("\r", "").split("\n") if ln.strip()]
+    if not lines or lines[0] != DTB3_HEADER:
+        raise ValueError(f"unexpected header {lines[0] if lines else ''!r}")
+    rows, prev = [], None
+    for ln in lines[1:]:
+        parts = ln.split(",")
+        if len(parts) != 2:
+            raise ValueError(f"malformed row {ln!r}")
+        d, v = parts[0].strip(), parts[1].strip()
+        if len(d) != 10:
+            raise ValueError(f"malformed observation_date {d!r}")
+        date.fromisoformat(d)                      # raises on a bad date
+        if prev is not None and d <= prev:
+            raise ValueError(f"dates not strictly increasing at {d}")
+        if v not in ("", "."):
+            x = float(v)                           # raises on a non-numeric value
+            if x != x or x in (float("inf"), float("-inf")):
+                raise ValueError(f"non-finite DTB3 value {v!r} at {d}")
+        rows.append((d, "" if v == "." else v))
+        prev = d
+    if len(rows) < 10000:                          # 序列自 1954 年起；殘缺回應不得覆寫
+        raise ValueError(f"only {len(rows)} rows — truncated response")
+    return rows
+
+
+def _replace_dtb3_pair(csv_bytes: bytes, prov_bytes: bytes, expected_sha256: str):
+    """把 rates/DTB3.csv 與 rates/_dtb3_provenance.json 當成一組換上。回傳 (status, reason)：
+    "ok"｜"write_failed"（舊的一組已逐位元還原）｜"write_failed_unrestored"（還原本身也失敗；
+    兩檔 sha256 對不上，MAS 讀取端會拒用，直到下一次成功抓取寫出一致的一組）。
+    換上前先保留舊的兩份內容；任一步失敗（任一次 os.replace 或寫入後讀回比對）都還原並驗證。
+    程序在兩次 os.replace 之間被中斷時無法在這裡還原，但讀取端的 sha256 檢查會擋下。"""
+    paths = (DTB3_PATH, DTB3_PROVENANCE_PATH)
+    old = {}
+    for p in paths:
+        if os.path.isfile(p):
+            with open(p, "rb") as f:
+                old[p] = f.read()
+        else:
+            old[p] = None
+    tmp = {p: p + ".tmp" for p in paths}
+
+    def _write(path, data):
+        with open(path, "wb") as f:
+            f.write(data); f.flush(); os.fsync(f.fileno())
+
+    def _read(path):
+        with open(path, "rb") as f:
+            return f.read()
+
+    def _pair_ok():
+        try:
+            if hashlib.sha256(_read(DTB3_PATH)).hexdigest() != expected_sha256:
+                return False
+            return json.loads(_read(DTB3_PROVENANCE_PATH).decode("utf-8")).get("sha256") == expected_sha256
+        except Exception:  # noqa: BLE001
+            return False
+
+    try:
+        if hashlib.sha256(csv_bytes).hexdigest() != expected_sha256:
+            raise OSError("DTB3.csv bytes do not match the provenance sha256")
+        _write(tmp[DTB3_PATH], csv_bytes)
+        _write(tmp[DTB3_PROVENANCE_PATH], prov_bytes)
+        os.replace(tmp[DTB3_PROVENANCE_PATH], DTB3_PROVENANCE_PATH)
+        os.replace(tmp[DTB3_PATH], DTB3_PATH)
+        if not _pair_ok():
+            raise OSError("read-back: DTB3.csv / provenance pair does not match after replacement")
+        return "ok", None
+    except Exception as e:  # noqa: BLE001
+        reason = f"{type(e).__name__}: {str(e)[:160]}"
+        for t in tmp.values():
+            try:
+                if os.path.exists(t):
+                    os.remove(t)
+            except OSError:
+                pass
+        restored = True
+        for p in paths:
+            try:
+                if old[p] is None:
+                    if os.path.exists(p):
+                        os.remove(p)
+                elif not os.path.isfile(p) or _read(p) != old[p]:
+                    _write(p + ".restore", old[p])
+                    os.replace(p + ".restore", p)
+                restored = restored and ((not os.path.exists(p)) if old[p] is None else _read(p) == old[p])
+            except Exception:  # noqa: BLE001
+                restored = False
+        return ("write_failed" if restored else "write_failed_unrestored"), reason
+
+
+def update_dtb3(fetch=None):
+    """FRED DTB3 全歷史 → rates/DTB3.csv ＋ rates/_dtb3_provenance.json。
+    只在回應通過全部檢查時才取代既有檔；任何一項不過 → 既有兩個檔原封不動。
+      - 結構錯誤、殘缺、非有限數值 → 拒絕
+      - 最後觀測日比既有檔早 → 拒絕
+      - 回應少了既有檔已有的觀測日 → 拒絕（不靜默丟掉已存的歷史）
+      - 同一天數值不同＝FRED 修訂 → 接受，逐筆記入 provenance
+    CSV 與 provenance 由 _replace_dtb3_pair 當成一組換上（失敗即還原舊的一組並驗證）；provenance 的
+    sha256 就是寫上去那份 CSV 的 sha256，MAS 讀取端會核對。回傳狀態字串（供測試；主程式不看）。"""
+    os.makedirs("rates", exist_ok=True)
+    old_rows, old_error = {}, None
+    if os.path.exists(DTB3_PATH):
+        try:
+            old_rows = dict(_parse_dtb3(open(DTB3_PATH, encoding="utf-8").read()))
+        except Exception as e:  # noqa: BLE001
+            old_error = str(e)
+            print(f"⚠ 既有 {DTB3_PATH} 無法解析（{e}）；若本次抓取成功會整份取代（記入 provenance）")
+    try:
+        text = (fetch or (lambda: _http_get(DTB3_URL)))()
+        rows = _parse_dtb3(text)
+    except Exception as e:  # noqa: BLE001
+        print(f"⚠ DTB3（FRED）抓取或驗證失敗：{e} — 保留既有 {DTB3_PATH}，不覆寫")
+        return "fetch_or_validation_failed"
+    new = dict(rows)
+    if old_rows and max(new) < max(old_rows):
+        print(f"⚠ DTB3（FRED）回應的最後觀測日 {max(new)} 早於既有檔 {max(old_rows)} — 保留既有檔，不覆寫")
+        return "stale_response"
+    dropped = sorted(d for d in old_rows if d not in new)
+    if dropped:
+        print(f"⚠ DTB3（FRED）回應少了既有檔的 {len(dropped)} 個觀測日（例：{dropped[:3]}）— 保留既有檔，不覆寫")
+        return "history_dropped"
+    revisions = [{"date": d, "old": old_rows[d], "new": new[d]} for d in sorted(old_rows) if new[d] != old_rows[d]]
+    body = DTB3_HEADER + "\n" + "".join(f"{d},{v}\n" for d, v in rows)
+    nonnull = [d for d, v in rows if v != ""]
+    prov = {
+        "series": "DTB3", "provider": "FRED", "live_acquisition": True, "source": DTB3_URL, "units": "percent, discount basis (as published)",
+        "fetched_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
+        "rows": len(rows), "first_observation": rows[0][0], "last_observation": rows[-1][0],
+        "last_non_null_observation": nonnull[-1] if nonnull else None,
+        "null_rows": len(rows) - len(nonnull),
+        "writer": "data repo update.py update_dtb3()",
+        "revisions_vs_previous_file": revisions[-50:], "revision_count": len(revisions),
+    }
+    if old_error:
+        prov["previous_file_unparseable"] = old_error[:200]
+    status, reason = _replace_dtb3_pair(body.encode("utf-8"),
+                                        json.dumps(prov, indent=1, sort_keys=True, allow_nan=False).encode("utf-8"),
+                                        prov["sha256"])
+    if status != "ok":
+        print(f"⚠ DTB3 寫檔失敗：{reason} — " + ("既有兩個檔已還原，原封不動" if status == "write_failed"
+              else "還原也失敗；兩檔 sha256 對不上時 MAS 會拒用，直到下一次成功抓取"))
+        return status
+    print(f"Saved: {DTB3_PATH}  ({len(rows)} rows, {rows[0][0]} → {rows[-1][0]}; "
+          f"last non-null {prov['last_non_null_observation']}; revisions vs previous: {len(revisions)})")
+    if revisions:
+        print(f"⚠ DTB3 有 {len(revisions)} 筆既有觀測被 FRED 修訂（已記入 {DTB3_PROVENANCE_PATH}）")
+    return "refreshed"
+
+
 if __name__ == "__main__":
     # 官方上市日刷新：抓得到且通過驗證才合併進 listing_dates_verified.json；
     # 抓不到／回應殘缺 → 沿用既有已驗證 cache（TWSE 暫時掛掉不影響日常更新）。
@@ -356,6 +534,7 @@ if __name__ == "__main__":
         download_adj_close(t, "us")
     update_twd_fx()
     update_contract_fx()
+    update_dtb3()
     if LISTING_REFUSALS or refresh.blocks_publication:
         print("⛔⛔ listing_guard 拒絕以下台股入庫（未寫檔；本次以非零結束，Action 不會 commit）：")
         for t, st, why in LISTING_REFUSALS:
