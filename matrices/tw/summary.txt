@@ -6,7 +6,7 @@ Trading days    : 4387
 Master min date : 2009-01-02
 Master max date : 2026-12-04
 Matrix shape    : 4387 x 150
-NaN cells (info): 113640
+NaN cells (info): 113637
 
 NOTE: NaN here is often normal (different start dates). Backtest layer should decide the valid common-start window.
 
@@ -96,8 +96,8 @@ Per-ticker MaxDate lag to master max (days) [larger = more stale]:
 - 6409.TW: 75
 - 6414.TW: 75
 - 8150.TW: 75
-- 0053.TW: 1
 - 0050.TW: 0
+- 0053.TW: 0
 - 0055.TW: 0
 - 2059.TW: 0
 - 2301.TW: 0

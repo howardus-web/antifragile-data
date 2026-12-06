@@ -6,7 +6,7 @@ Trading days    : 6772
 Master min date : 2000-01-03
 Master max date : 2026-12-04
 Matrix shape    : 6772 x 24
-NaN cells (info): 67803
+NaN cells (info): 67797
 
 NOTE: NaN here is often normal (different start dates). Backtest layer should decide the valid common-start window.
 
@@ -34,14 +34,14 @@ Per-ticker MaxDate lag to master max (days) [larger = more stale]:
 - XLE: 0
 - XLP: 0
 - XLV: 0
-- CADUSD=X: -1
+- CADUSD=X: -2
 
 Top missing ratios in FULL matrix (often just late inception):
-- DBMFE: 94.108%
+- DBMFE: 94.093%
 - ALLW: 93.488%
 - CTA: 82.398%
 - HGER: 82.147%
 - QBTL: 73.966%
 - DBMF: 71.855%
-- DTLA: 68.768%
+- DTLA: 68.754%
 - CADUSD=X: 64.146%
