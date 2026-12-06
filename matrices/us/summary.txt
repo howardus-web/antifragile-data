@@ -5,8 +5,8 @@ Master calendar : QQQ
 Trading days    : 6772
 Master min date : 2000-01-03
 Master max date : 2026-12-04
-Matrix shape    : 6772 x 24
-NaN cells (info): 67797
+Matrix shape    : 6772 x 26
+NaN cells (info): 73971
 
 NOTE: NaN here is often normal (different start dates). Backtest layer should decide the valid common-start window.
 
@@ -24,6 +24,7 @@ Per-ticker MaxDate lag to master max (days) [larger = more stale]:
 - HGER: 0
 - IEF: 0
 - IGLN: 0
+- IUCS: 0
 - IUES: 0
 - IUHC: 0
 - QBTL: 0
@@ -31,6 +32,7 @@ Per-ticker MaxDate lag to master max (days) [larger = more stale]:
 - SPY: 0
 - TLT: 0
 - TWD=X: 0
+- UUP: 0
 - XLE: 0
 - XLP: 0
 - XLV: 0
@@ -44,4 +46,4 @@ Top missing ratios in FULL matrix (often just late inception):
 - QBTL: 73.966%
 - DBMF: 71.855%
 - DTLA: 68.754%
-- CADUSD=X: 64.146%
+- IUCS: 64.619%
