@@ -120,6 +120,9 @@ def download_adj_close(ticker, folder):
 import re
 import time
 import urllib.request
+import urllib.parse
+import urllib.error
+from decimal import Decimal, InvalidOperation
 
 FX_PATH = "us/TWD=X.csv"
 FX_HEADER = ["Price,AdjClose", "Ticker,TWD=X", "Date,"]
@@ -354,15 +357,29 @@ def update_contract_fx():
 # ============================================================
 # DTB3：FRED 3-Month Treasury Bill Secondary Market Rate, Discount Basis（MAS CDA sensor 的現金基準）
 # ============================================================
-# Production Data Contract（Owner 2026-12-06 核准 O2）：
-#   - 唯一來源＝FRED fredgraph CSV；沒有第二來源、不猜值。
-#   - 原樣保存：observation_date、百分比單位、FRED 的空值列（債市休市日）一律不改、不補。
+# Production Data Contract（Owner 2026-12-06 核准 O2；2026-12-07 WL-017 Phase 3.1 改傳輸管道）：
+#   - 唯一來源＝FRED DTB3；沒有第二來源、不猜值、不退回其他供應商。
+#   - 本檔（每日 Action）走 FRED 正式 API（AUTHENTICATED_API）：GitHub runner 連 fredgraph CSV 會逾時
+#     （2026-12-06 run 47667293726）。MAS 月末 Step 0 的 price_patch 仍走公開 fredgraph CSV（PUBLIC_CSV）。
+#     兩條都是核准的 FRED 端點；MAS 讀取端（cda_rule.verify_dtb3_pair）只接受這兩個確切網址。
+#   - API 請求：series_id=DTB3、file_type=json、units=lin、sort_order=asc；不設 frequency（原生日頻）、
+#     不設 realtime_*／vintage（現行版本）、不設 observation_start/end（全歷史）；分頁直到筆數等於 count。
+#   - 金鑰只從環境變數 FRED_API_KEY 讀（GitHub Actions secret）；不寫死、不進 log、例外訊息、provenance、
+#     commit。缺金鑰 → 跟抓取失敗一樣：保留既有檔、印經過清理的警告。
+#   - 原樣保存：observation_date、百分比單位（discount basis）、原始數值、FRED 的空值列（API 的 "." →
+#     CSV 空欄位）一律不改、不補、不換算。數值以 fredgraph CSV 的發布寫法（兩位小數）呈現；API 若給出
+#     更多位的非零精度即拒絕，不四捨五入。修訂判斷以數值比較。
 #   - 放在 rates/DTB3.csv（不在 us/，不進股票價格矩陣；build_matrix.py 只掃 us/ 與 tw/）。
 #   - 每次整份重抓；通過結構驗證才覆寫。抓不到或驗證不過 → 保留既有檔、印警告、不讓整個
 #     Action 失敗（價格照常更新）；MAS 月末若因此缺所需觀測，會在 Step 0 向同一來源再抓一次，
 #     仍缺就 BLOCK。
-#   - rates/_dtb3_provenance.json 記錄來源、抓取時間、雜湊、涵蓋範圍與相對前一份的修訂。
-DTB3_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTB3"
+#   - rates/_dtb3_provenance.json 照實記錄端點、抓取方式、請求語意（不含金鑰）、抓取時間、雜湊、
+#     涵蓋範圍與相對前一份的修訂。
+DTB3_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTB3"           # PUBLIC_CSV（本檔不再使用；保留供對照）
+DTB3_API_ENDPOINT = "https://api.stlouisfed.org/fred/series/observations"      # AUTHENTICATED_API
+DTB3_API_REQUEST = {"series_id": "DTB3", "file_type": "json", "units": "lin", "sort_order": "asc"}
+DTB3_API_PAGE_LIMIT = 100000                                                   # FRED API 單頁上限
+FRED_API_KEY_ENV = "FRED_API_KEY"
 DTB3_PATH = "rates/DTB3.csv"
 DTB3_PROVENANCE_PATH = "rates/_dtb3_provenance.json"
 DTB3_HEADER = "observation_date,DTB3"
@@ -462,15 +479,122 @@ def _replace_dtb3_pair(csv_bytes: bytes, prov_bytes: bytes, expected_sha256: str
         return ("write_failed" if restored else "write_failed_unrestored"), reason
 
 
-def update_dtb3(fetch=None):
-    """FRED DTB3 全歷史 → rates/DTB3.csv ＋ rates/_dtb3_provenance.json。
+class DTB3AcquisitionError(Exception):
+    """抓取失敗；訊息一律經過清理，不含金鑰、不含帶金鑰的請求網址。"""
+
+
+def _redact(text, key) -> str:
+    text = str(text)
+    if key:
+        text = text.replace(key, "<redacted>")
+    return re.sub(r"(api_key=)[^&\s'\"]+", r"\1<redacted>", text)
+
+
+def _fred_api_get_json(params: dict, key: str) -> dict:
+    """FRED API GET（帶金鑰）→ dict。任何錯誤都轉成 DTB3AcquisitionError，訊息不含網址與金鑰；
+    4xx（429 除外）不重試（金鑰錯、參數錯重試也不會好）。"""
+    url = DTB3_API_ENDPOINT + "?" + urllib.parse.urlencode({**params, "api_key": key})
+    last = None
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "MAS-data/1.0"})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            try:
+                body = e.read()[:300].decode("utf-8", errors="replace")
+            except Exception:  # noqa: BLE001
+                body = ""
+            last = f"HTTP {e.code}: {_redact(body, key)}"
+            if 400 <= e.code < 500 and e.code != 429:
+                break
+        except Exception as e:  # noqa: BLE001
+            last = f"{type(e).__name__}: {_redact(e, key)}"
+        time.sleep(2 + attempt)
+    raise DTB3AcquisitionError(f"FRED API request failed ({_redact(last, key)})")
+
+
+def _published_decimal(v: str, d: str) -> str:
+    """API 數值字串 → fredgraph CSV 的發布表示法（恰好兩位小數）。只改寫法、不改數值：
+    API 給 "1.330"、"1.3"、"5"，fredgraph CSV 給 "1.33"、"1.30"、"5.00"（2026-12-07 全 19,024 列比對：
+    數值 0 差異）。第三位以後若有非零數字就拒絕（不四捨五入、不換算）。"." → ""（FRED 空值）。"""
+    if v == ".":
+        return ""
+    try:
+        x = Decimal(v)
+    except InvalidOperation:
+        raise DTB3AcquisitionError(f"non-numeric FRED API value at {d}") from None
+    if not x.is_finite():
+        raise DTB3AcquisitionError(f"non-finite FRED API value at {d}")
+    q = x.quantize(Decimal("0.01"))
+    if q != x:
+        raise DTB3AcquisitionError(f"FRED API value at {d} has more than two decimals of precision — not representable "
+                                   f"in the published CSV format without rounding")
+    return f"{q:.2f}"
+
+
+def _same_value(a: str, b: str) -> bool:
+    """修訂判斷用：兩個觀測值是否相同（空值＝空值；數值以 Decimal 比較，不受寫法影響）。"""
+    if a == "" or b == "":
+        return a == b
+    return Decimal(a) == Decimal(b)
+
+
+def _fetch_dtb3_api(api_get=None, env=None):
+    """FRED API 全歷史 → (fredgraph 格式的 CSV 文字, 不含金鑰的回應中繼資料)。
+    分頁直到取回的筆數等於回應宣告的 count；每頁的單位、排序、版本期間必須一致；
+    "." → 空欄位、數值以 fredgraph CSV 的兩位小數寫法呈現（_published_decimal；數值不變，多出的精度即拒絕）。"""
+    env = os.environ if env is None else env
+    key = str(env.get(FRED_API_KEY_ENV, "") or "").strip()
+    if not key:
+        raise DTB3AcquisitionError(f"{FRED_API_KEY_ENV} is not set — authenticated FRED API not attempted")
+    get = api_get or _fred_api_get_json
+    obs, offset, pages, head = [], 0, 0, None
+    while True:
+        d = get({**DTB3_API_REQUEST, "limit": DTB3_API_PAGE_LIMIT, "offset": offset}, key)
+        pages += 1
+        if not isinstance(d, dict) or not isinstance(d.get("observations"), list) or not isinstance(d.get("count"), int):
+            raise DTB3AcquisitionError("FRED API response has no observations list / integer count")
+        this = {k: d.get(k) for k in ("units", "sort_order", "realtime_start", "realtime_end", "count")}
+        if this["units"] != "lin" or this["sort_order"] != "asc":
+            raise DTB3AcquisitionError(f"FRED API response semantics differ from the request (units={this['units']!r}, sort_order={this['sort_order']!r})")
+        if head is None:
+            head = this
+        elif this != head:
+            raise DTB3AcquisitionError("FRED API pages disagree on count / vintage — response not from one consistent snapshot")
+        page = d["observations"]
+        obs.extend(page)
+        if len(obs) >= head["count"] or not page or pages >= 20:
+            break
+        offset += len(page)
+    if len(obs) != head["count"]:
+        raise DTB3AcquisitionError(f"FRED API returned {len(obs)} observations, count says {head['count']} — incomplete")
+    lines = [DTB3_HEADER]
+    for o in obs:
+        if not isinstance(o, dict) or not isinstance(o.get("date"), str) or not isinstance(o.get("value"), str):
+            raise DTB3AcquisitionError("FRED API observation without string date / value")
+        if o.get("realtime_start", head["realtime_start"]) > head["realtime_end"]:
+            raise DTB3AcquisitionError(f"FRED API observation {o['date']} outside the response vintage")
+        v = o["value"].strip()
+        if "," in v or "," in o["date"]:
+            raise DTB3AcquisitionError(f"malformed FRED API observation {o['date']!r}")
+        lines.append(f"{o['date'].strip()},{_published_decimal(v, o['date'])}")
+    meta = {"count": head["count"], "pages": pages, "realtime_start": head["realtime_start"],
+            "realtime_end": head["realtime_end"], "units": head["units"], "sort_order": head["sort_order"]}
+    return "\n".join(lines) + "\n", meta
+
+
+def update_dtb3(api_get=None, env=None):
+    """FRED DTB3 全歷史（FRED 正式 API）→ rates/DTB3.csv ＋ rates/_dtb3_provenance.json。
     只在回應通過全部檢查時才取代既有檔；任何一項不過 → 既有兩個檔原封不動。
+      - 缺金鑰、HTTP 錯誤、逾時、回應不完整（筆數≠count）、語意不符 → 拒絕
       - 結構錯誤、殘缺、非有限數值 → 拒絕
       - 最後觀測日比既有檔早 → 拒絕
       - 回應少了既有檔已有的觀測日 → 拒絕（不靜默丟掉已存的歷史）
       - 同一天數值不同＝FRED 修訂 → 接受，逐筆記入 provenance
     CSV 與 provenance 由 _replace_dtb3_pair 當成一組換上（失敗即還原舊的一組並驗證）；provenance 的
-    sha256 就是寫上去那份 CSV 的 sha256，MAS 讀取端會核對。回傳狀態字串（供測試；主程式不看）。"""
+    sha256 就是寫上去那份 CSV 的 sha256，MAS 讀取端會核對。回傳狀態字串（供測試；主程式不看）。
+    api_get / env 只供測試注入（模擬 API 回應與環境變數）。"""
     os.makedirs("rates", exist_ok=True)
     old_rows, old_error = {}, None
     if os.path.exists(DTB3_PATH):
@@ -479,11 +603,12 @@ def update_dtb3(fetch=None):
         except Exception as e:  # noqa: BLE001
             old_error = str(e)
             print(f"⚠ 既有 {DTB3_PATH} 無法解析（{e}）；若本次抓取成功會整份取代（記入 provenance）")
+    key = str((os.environ if env is None else env).get(FRED_API_KEY_ENV, "") or "").strip()
     try:
-        text = (fetch or (lambda: _http_get(DTB3_URL)))()
+        text, api_meta = _fetch_dtb3_api(api_get=api_get, env=env)
         rows = _parse_dtb3(text)
     except Exception as e:  # noqa: BLE001
-        print(f"⚠ DTB3（FRED）抓取或驗證失敗：{e} — 保留既有 {DTB3_PATH}，不覆寫")
+        print(f"⚠ DTB3（FRED API）抓取或驗證失敗：{_redact(e, key)} — 保留既有 {DTB3_PATH}，不覆寫")
         return "fetch_or_validation_failed"
     new = dict(rows)
     if old_rows and max(new) < max(old_rows):
@@ -493,11 +618,17 @@ def update_dtb3(fetch=None):
     if dropped:
         print(f"⚠ DTB3（FRED）回應少了既有檔的 {len(dropped)} 個觀測日（例：{dropped[:3]}）— 保留既有檔，不覆寫")
         return "history_dropped"
-    revisions = [{"date": d, "old": old_rows[d], "new": new[d]} for d in sorted(old_rows) if new[d] != old_rows[d]]
+    revisions = [{"date": d, "old": old_rows[d], "new": new[d]} for d in sorted(old_rows) if not _same_value(old_rows[d], new[d])]
     body = DTB3_HEADER + "\n" + "".join(f"{d},{v}\n" for d, v in rows)
     nonnull = [d for d, v in rows if v != ""]
     prov = {
-        "series": "DTB3", "provider": "FRED", "live_acquisition": True, "source": DTB3_URL, "units": "percent, discount basis (as published)",
+        "series": "DTB3", "provider": "FRED", "live_acquisition": True, "source": DTB3_API_ENDPOINT,
+        "acquisition_method": "AUTHENTICATED_API",
+        "request": {**DTB3_API_REQUEST, "page_limit": DTB3_API_PAGE_LIMIT},
+        "request_semantics": "native daily frequency, current vintage, full history, no transformation "
+                             "(frequency / realtime / observation window parameters not set); credential not recorded",
+        "api_response": api_meta,
+        "units": "percent, discount basis (as published)",
         "fetched_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
         "rows": len(rows), "first_observation": rows[0][0], "last_observation": rows[-1][0],

@@ -35,6 +35,8 @@ jobs:
 
       # Step 1: 下載最新價格
       - name: Update price data
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python update.py
 
       # Step 1b: 下載 CMD-TS 32 市場感測器資料（x2_sensor/）
