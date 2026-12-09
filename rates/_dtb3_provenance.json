@@ -1,17 +1,17 @@
 {
  "acquisition_method": "AUTHENTICATED_API",
  "api_response": {
-  "count": 19025,
+  "count": 19026,
   "pages": 1,
   "realtime_end": "2026-12-08",
   "realtime_start": "2026-12-08",
   "sort_order": "asc",
   "units": "lin"
  },
- "fetched_at_utc": "2026-12-08T07:06:41Z",
+ "fetched_at_utc": "2026-12-09T05:41:13Z",
  "first_observation": "1954-01-04",
- "last_non_null_observation": "2026-12-04",
- "last_observation": "2026-12-04",
+ "last_non_null_observation": "2026-12-07",
+ "last_observation": "2026-12-07",
  "live_acquisition": true,
  "null_rows": 803,
  "provider": "FRED",
@@ -25,9 +25,9 @@
  "request_semantics": "native daily frequency, current vintage, full history, no transformation (frequency / realtime / observation window parameters not set); credential not recorded",
  "revision_count": 0,
  "revisions_vs_previous_file": [],
- "rows": 19025,
+ "rows": 19026,
  "series": "DTB3",
- "sha256": "abd5d2b2eb156b245edae10636d8519ef8a487231a5b382d91860996d0fde67a",
+ "sha256": "c6a818ac03fa7d4958e5f46f5d3407fa6eac386becdf006e089360327e640f86",
  "source": "https://api.stlouisfed.org/fred/series/observations",
  "units": "percent, discount basis (as published)",
  "writer": "data repo update.py update_dtb3()"
