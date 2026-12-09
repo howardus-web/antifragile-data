@@ -1,0 +1,301 @@
+{
+ "kit": "IRG_LONG_HISTORY_RESEARCH_KIT_v2",
+ "kit_version": "v2",
+ "labels": [
+  "RESEARCH_ONLY",
+  "LAB_LONG_HISTORY",
+  "PROXY_CONTAINING",
+  "NOT_PRODUCTION_EQUIVALENT"
+ ],
+ "canonical_location": {
+  "repo": "howardus-web/antifragile-data",
+  "path": "lab/lab_kit_long_history_v2",
+  "role": "runtime authority for Research Harness long_history(); a zip of this directory is only a portable delivery / backup mirror"
+ },
+ "supersedes": {
+  "kit": "IRG_LONG_HISTORY_RESEARCH_KIT_v1",
+  "path": "lab/lab_kit_long_history_v1",
+  "payload_identity_sha256": "cd199ce37609c4779575646b746c5275197d73e4c1628e5f1bef85ec8ac64686",
+  "status": "retained unchanged; still registered; the only kit that reproduces the 2026-10-04 26Y study (gold role = CEF)"
+ },
+ "change_from_v1": "Only the gold role. v1: CEF (gold + silver closed-end trust) for the whole history. v2: real-gold chain (World Bank monthly average -> COMEX front-month futures -> real GLD from 2004-12). Every other data file is byte-identical to v1. Owner decision 2026-12-09.",
+ "runtime_rule": "The routine Harness LONG path consumes these frozen series as-is. F1 is never refit, S3 is never rebuilt and the gold chain is never rebuilt at runtime. provenance/*_AUDIT_ONLY/ is kept for audit only and is never imported or executed by the Harness. No production module, production state or execution path may depend on this kit.",
+ "evidence_class": "LAB_LONG_HISTORY",
+ "production_equivalent": false,
+ "frequency": "MONTHLY",
+ "purpose": "Frozen input series for the Research Harness LONG surface (long_history_universe.py). Same universe as the 2026-10-04 26Y kit except that the gold role is real gold instead of CEF. Not production data; no production module reads this kit.",
+ "role_order": [
+  "QQQ",
+  "TLT",
+  "GLD",
+  "XLE",
+  "BTAL",
+  "MF"
+ ],
+ "roles": {
+  "QQQ": {
+   "economic_role": "US equity",
+   "source_series": "QQQ",
+   "file": "data/tickers/QQQ_full.csv",
+   "kind": "daily_adjclose",
+   "identity": "real QQQ",
+   "first_raw_date": "1999-03-10",
+   "last_raw_date": "2026-07-02",
+   "original_path": "lab/lab_kit_2026-07-07/data/tickers/QQQ_full.csv"
+  },
+  "TLT": {
+   "economic_role": "long Treasury",
+   "source_series": "VUSTX",
+   "file": "data/tickers/VUSTX_full.csv",
+   "kind": "daily_adjclose",
+   "identity": "PROXY for the long-Treasury role (Vanguard Long-Term Treasury mutual fund); NOT TLT",
+   "first_raw_date": "1986-05-19",
+   "last_raw_date": "2026-07-02",
+   "original_path": "lab/lab_kit_2026-07-07/data/tickers/VUSTX_full.csv"
+  },
+  "GLD": {
+   "economic_role": "gold",
+   "source_series": "real-gold chain: World Bank monthly average -> COMEX front-month futures (GC=F) -> real GLD from 2004-12",
+   "file": "data/gold/gold_role_monthly_returns.csv",
+   "kind": "monthly_return",
+   "column_label": "GOLD",
+   "splice_month": "2004-12",
+   "identity": "real GLD from 2004-12 onward (first full month of real GLD); PROXY before 2004-12: COMEX front-month gold futures month-end close 2000-09..2004-11, World Bank monthly-AVERAGE gold price up to 2000-08 (approximation: an average-of-month, not a month-end price); NOT CEF, no silver exposure",
+   "segments": {
+    "proxy WB_AVG": {
+     "first_month": "1986-05",
+     "last_month": "2000-08",
+     "n_months": 172
+    },
+    "proxy GC_F": {
+     "first_month": "2000-09",
+     "last_month": "2004-11",
+     "n_months": 51
+    },
+    "real GLD": {
+     "first_month": "2004-12",
+     "last_month": "2026-06",
+     "n_months": 259
+    }
+   },
+   "true_overlap_file": "data/gold/GLD.csv",
+   "raw_inputs": {
+    "GLD": {
+     "file": "data/gold/GLD.csv",
+     "kind": "daily_adjclose",
+     "source": "Yahoo Finance GLD adjusted close (GLD pays no distributions: adjusted close == close)",
+     "first_raw_date": "2004-11-18",
+     "last_raw_date": "2026-07-02",
+     "retrieved": "2026-12-09",
+     "vintage_cut": "2026-07-02, the last raw date of the kit v1 price files"
+    },
+    "GC_F": {
+     "file": "data/gold/GC_F_daily_close.csv",
+     "kind": "daily_close",
+     "source": "Yahoo Finance GC=F (COMEX gold, front-month continuous, unadjusted close)",
+     "first_raw_date": "2000-08-30",
+     "last_raw_date": "2004-11-30",
+     "retrieved": "2026-12-09"
+    },
+    "WB_AVG": {
+     "file": "data/gold/worldbank_gold_monthly_avg.csv",
+     "kind": "monthly_average",
+     "source": "World Bank Commodity Markets (Pink Sheet) monthly average gold price, USD/oz, as redistributed by github.com/datasets/gold-prices data/monthly.csv (Public Domain Dedication and License)",
+     "source_repo_head": "22a187fb7a7b2978269ebfecaa8caaa6d69e7b27",
+     "source_file_sha256": "f2a3b3655a7a9d8016fd777b8574a6a68967e810486d617fd9ffb2f6ea875aa2",
+     "first_month": "1986-04",
+     "last_month": "2000-08",
+     "retrieved": "2026-12-09"
+    }
+   },
+   "not_adjusted": "no expense-ratio adjustment before 2004-12 (GLD carries 0.40%/yr); the futures series is the unadjusted front-month close (no roll or collateral adjustment); the World Bank series is a monthly average, so its month-to-month change is not a month-end-to-month-end return",
+   "why_not_the_london_fixing": "GLD's own benchmark is the LBMA Gold Price PM. Its history is licensed (ICE Benchmark Administration) and is not redistributed in this public repository.",
+   "construction_audit": "provenance/gold_construction_AUDIT_ONLY/build_gold_role.py (audit only; never imported or executed by the Harness)"
+  },
+  "XLE": {
+   "economic_role": "energy equity",
+   "source_series": "XLE",
+   "file": "data/tickers/XLE_full.csv",
+   "kind": "daily_adjclose",
+   "identity": "real XLE",
+   "first_raw_date": "1998-12-22",
+   "last_raw_date": "2026-07-02",
+   "original_path": "lab/lab_kit_2026-07-07/data/tickers/XLE_full.csv"
+  },
+  "BTAL": {
+   "economic_role": "anti-beta",
+   "source_series": "BTAL long proxy (F1 or S3, caller must choose) chain-linked into real BTAL",
+   "kind": "monthly_return",
+   "splice_month": "2011-10",
+   "identity": "PROXY before 2011-10; real BTAL from 2011-10 onward (first full month of real BTAL)",
+   "variants": {
+    "F1": {
+     "file": "data/derived/btal_extended_F1_monthly_returns.csv",
+     "role": "PRIMARY (fit-informed)",
+     "definition": "rf + a + 0.7176*BAB - 0.6165*(Mkt-RF) before 2011-10; real BTAL from 2011-10 (chain-linked, kit convention)"
+    },
+    "S3": {
+     "file": "data/derived/btal_extended_S3_monthly_returns.csv",
+     "role": "PRIMARY (construction-informed)",
+     "definition": "rf + mean_{ME3,ME4,ME5}(LoBeta - HiBeta), French size x beta, EW cells, before 2011-10; real BTAL from 2011-10"
+    }
+   },
+   "true_btal_overlap_file": "data/derived/btal_proxy_monthly_returns.csv",
+   "true_btal_overlap_column": "BTAL"
+  },
+  "MF": {
+   "economic_role": "managed futures",
+   "source_series": "AQR TSMOM (all-asset aggregate, monthly returns)",
+   "file": "data/aqr/tsmom_monthly.csv",
+   "kind": "monthly_return",
+   "identity": "managed-futures CATEGORY PROXY; NOT a DBMF reconstruction; the LONG vehicle of the Structural MF sleeve (PROD vehicle DBMF, MEDIUM substitute AQMIX)",
+   "first_raw_date": "1985-01",
+   "last_raw_date": "2026-05",
+   "original_path": "lab/lab_kit_2026-07-07/data/aqr/tsmom_monthly.csv"
+  }
+ },
+ "structural_mf_sleeve_ontology": {
+  "sleeve": "Structural MF (economic sleeve / structural capital seat of the US sleeve)",
+  "sleeve_weight": "15% of the US sleeve — sleeve-level architecture constant, not a DBMF weight",
+  "vehicles": {
+   "PROD": "DBMF (production vehicle)",
+   "MEDIUM": "AQMIX (research substitute)",
+   "LONG": "AQR TSMOM (this kit; long-history category proxy)"
+  },
+  "evidence_rule": "AQMIX / AQR TSMOM evidence is never DBMF production-equivalent evidence",
+  "governance": "changing the vehicle does not change the sleeve architecture; a production vehicle replacement still requires formal production governance"
+ },
+ "btal_variants": [
+  "F1",
+  "S3"
+ ],
+ "btal_variant_rule": "F1 and S3 are BOTH primary. No default, no averaging, no winner. They differ only in the BTAL leg before the 2011-10 splice: two proxy constructions, not two independent historical universes.",
+ "not_canonical_and_not_exposed": {
+  "HYBRID / MIX2": "descriptive midpoint only in the 26Y study; file not included",
+  "BAB (lab kit btal_extended.csv)": "negative control / legacy proxy only; file not included",
+  "other columns of data/derived/btal_proxy_monthly_returns.csv": "the loader reads only the BTAL (real) column, for the splice identity check"
+ },
+ "provenance": {
+  "frozen_26Y_artifacts": {
+   "file": "DBMF_26Y_CRISIS_EXTENSION_ARTIFACTS_2026-10-04.zip",
+   "sha256": "ba6a0c50982bc468877335aae769152451780c08841baeeeb4f34993ffa001a0"
+  },
+  "frozen_btal_proxy_package": {
+   "file": "BTAL_LONG_PROXY_LAB_2026-10-04.zip",
+   "sha256": "6f6c1f79a6f3baaa2ff51ba8c8115b1b17b1d4fcca14bd21d63a78c15fda746b"
+  },
+  "price_and_tsmom_source": {
+   "repo": "howardus-web/antifragile-data",
+   "path": "lab/lab_kit_2026-07-07",
+   "repo_head_at_kit_build": "d4c725dde58a568e82716ffcd8107be84fc3b310",
+   "repo_head_at_26Y_study": "09a9a866 (per the 26Y artifact README); file hashes identical to the 26Y input_identity.json"
+  },
+  "hash_agreement": "every non-gold data/ file is a byte-for-byte copy of kit v1 (and so equals provenance/input_identity_26Y.json); the GLD entry of input_identity_26Y.json describes v1's CEF and does not apply to v2",
+  "not_done": "no refit of F1, no new coefficients, no reconstruction of S3, no interpolation or backfill; the only newly downloaded series are the three gold inputs in data/gold/",
+  "v1_kit": {
+   "path": "lab/lab_kit_long_history_v1",
+   "payload_identity_sha256": "cd199ce37609c4779575646b746c5275197d73e4c1628e5f1bef85ec8ac64686"
+  },
+  "parity_note": "v2 does NOT reproduce the 26Y study numbers (they were computed with CEF). reference/ of v1 stays the 26Y parity reference; reference/ of v2 holds v2's own frozen outputs."
+ },
+ "payload_identity_sha256": "710c3ca82f41d07b75695ece6e7c3ac3bb363b3ecc377be4391ce4792b0228a6",
+ "payload_identity_rule": "sha256 over the lines '<path>  <sha256>' of all class=data files, sorted by path, joined by \\n",
+ "files": {
+  "README.md": {
+   "sha256": "cf5adb6962b5930d29ccc077f2b0f1351c90e0d0dd33ae013f866d4435b6f77e",
+   "bytes": 6797,
+   "class": "doc"
+  },
+  "data/aqr/tsmom_monthly.csv": {
+   "sha256": "7cd4cf947498a638d8b5d4d8b07d5e33dd5e4223c26ea24c01d8866e83fad238",
+   "bytes": 16283,
+   "class": "data"
+  },
+  "data/derived/btal_extended_F1_monthly_returns.csv": {
+   "sha256": "3657a14ef9a229ef75aa199b795fe9a7a5d55cd3eeee963350322d253abcc304",
+   "bytes": 24164,
+   "class": "data"
+  },
+  "data/derived/btal_extended_S3_monthly_returns.csv": {
+   "sha256": "7b091d5675f63f10eb633efc242773da19bae9b6bab80a8d33da6859c1ea5fa3",
+   "bytes": 24030,
+   "class": "data"
+  },
+  "data/derived/btal_proxy_monthly_returns.csv": {
+   "sha256": "07424019b6b1122091b8175f93d9a85459b89ce161e5a383060e6b0b375b23ea",
+   "bytes": 119210,
+   "class": "data"
+  },
+  "data/gold/GC_F_daily_close.csv": {
+   "sha256": "cd7d2cc6990c80f147a2d3e3ce71117766542283a692c02919af473173cd3222",
+   "bytes": 28721,
+   "class": "data"
+  },
+  "data/gold/GLD.csv": {
+   "sha256": "2d8c6e6a3061a0d2a4d541b0b7b777ff65fd95cefe9badc83c47a38ba6523b80",
+   "bytes": 157548,
+   "class": "data"
+  },
+  "data/gold/gold_role_monthly_returns.csv": {
+   "sha256": "09da20dbcf47ffc1ee526d6b6c00d19543d531665863a5454d47a3ec050ad6c8",
+   "bytes": 15858,
+   "class": "data"
+  },
+  "data/gold/worldbank_gold_monthly_avg.csv": {
+   "sha256": "ce2f34347276f32178c56fbf4f17ef1409297fbd357770a8c9264cee936e8d57",
+   "bytes": 2433,
+   "class": "data"
+  },
+  "data/tickers/QQQ_full.csv": {
+   "sha256": "53ce02829bb850850566902a24a44bec3120e2f270bcd44fcbcd1562adef8f9a",
+   "bytes": 200617,
+   "class": "data"
+  },
+  "data/tickers/VUSTX_full.csv": {
+   "sha256": "d8fbcc599df8f760ed23522202b7ab98ac6704455368260b87976cc01af3e23e",
+   "bytes": 296601,
+   "class": "data"
+  },
+  "data/tickers/XLE_full.csv": {
+   "sha256": "06fb52323c6e07cffbb63748bbcfa84dce8b2447701ed6e1ed5d5fad3fab5f89",
+   "bytes": 203630,
+   "class": "data"
+  },
+  "provenance/gold_construction_AUDIT_ONLY/build_gold_role.py": {
+   "sha256": "b594c836fd1af3778704910ec0788085a90f2b4955aa93f30e05a8e01d2c597f",
+   "bytes": 3316,
+   "class": "provenance"
+  },
+  "provenance/input_identity_26Y.json": {
+   "sha256": "3015ef7616c7c179d566f1e7544e464f28f8f544a1238bc36e99c286b3a5e728",
+   "bytes": 2858,
+   "class": "provenance"
+  },
+  "provenance/proxy_construction_AUDIT_ONLY/build_proxy.py": {
+   "sha256": "bb307c85a265e5e878bffc21f052bc110fbedc2fa0c04f8907122db09abfb6ff",
+   "bytes": 5303,
+   "class": "provenance"
+  },
+  "provenance/proxy_spec.json": {
+   "sha256": "281879ea66bba2edf6d69f7b7cd05f82a0233909f03477f160d4a24699b2ff21",
+   "bytes": 1636,
+   "class": "provenance"
+  },
+  "provenance/slot_weights_frozen.json": {
+   "sha256": "9a76359161de91db10f9438fa3714c98a04486d8920109130e4d99e7c8989c5f",
+   "bytes": 394,
+   "class": "provenance"
+  },
+  "reference/v2_monthly_returns_frozen.csv": {
+   "sha256": "4e9ad820936fb33a92d0496189243fc0ceb54e0c6c7506ece88a6b5739378499",
+   "bytes": 23400,
+   "class": "reference"
+  },
+  "verify_kit.py": {
+   "sha256": "ec4d77f83411abcd423484455e64419196395205abafc31617a3647a6403666e",
+   "bytes": 7685,
+   "class": "tool"
+  }
+ },
+ "built_at_utc": "2026-12-09T08:40:00Z"
+}
