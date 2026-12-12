@@ -10,6 +10,7 @@ import eod_eligibility
 # 還沒收盤（＋緩衝）的那一根不寫入。行事曆不可用 → 下方 fail closed，整個 run 不 commit。
 RUN_NOW_UTC = _dt.datetime.now(_dt.timezone.utc)
 EOD_DROPPED = []      # (檔名, [被拿掉的日期])，只記錄、印出
+KEPT_ON_MISSING = []  # (代號, [Yahoo 回傳空值、保留既有有效收盤的日期])，只記錄、印出
 
 # 2026-10-17 WL-006：台股入庫被 listing_guard 拒絕的標的（不寫檔）。非空 → 最後非零結束，
 # Action 的 commit/push 步驟不會執行，既有 production CSV 原封不動。
@@ -121,8 +122,42 @@ def download_adj_close(ticker, folder):
             if removed > 0:
                 print(f"  ↳ 上市日 {listing_date}，砍除上市前 {removed} 筆興櫃期間資料")
     save_name = yf_rename.get(ticker, ticker)
+    # 2026-12-12（promotion 驗收發現的缺陷）：Yahoo 偶爾對已定案的日期回傳空值（例：週六早上 12/11 的台股與
+    # LSE／SIX／Euronext 線）。整份重寫會把 repo 裡原本有效的收盤覆蓋成空白。缺值不是更正：同一日期新下載為空、
+    # 既有檔案是正的有限數時，保留既有值（只限新下載裡出現的日期；不新增日期、不改有值的日期）。
+    kept = _keep_existing_on_missing(df, f"{folder}/{save_name}.csv")
+    if kept:
+        print(f"  ↳ Yahoo 回傳空值，保留既有有效收盤：{kept}")
+        KEPT_ON_MISSING.append((ticker, kept))
     df.to_csv(f"{folder}/{save_name}.csv")
     print("Saved:", folder, save_name)
+
+
+def _keep_existing_on_missing(df, path):
+    """df（單欄 AdjClose，DatetimeIndex）裡為空的日期，若既有檔案同一日期是正的有限數，就填回既有值。回傳填回的日期。"""
+    if not os.path.exists(path) or df is None or len(df) == 0:
+        return []
+    existing = {}
+    with open(path, encoding="utf-8") as f:
+        for i, line in enumerate(f):
+            if i < 3:
+                continue
+            p = line.strip().split(",")
+            if len(p) >= 2 and p[0][:4].isdigit() and p[1].strip():
+                try:
+                    v = float(p[1])
+                except ValueError:
+                    continue
+                if v > 0 and v != float("inf"):
+                    existing[p[0][:10]] = v
+    col = df.columns[0]
+    kept = []
+    for idx in df.index[df[col].isna()]:
+        d = idx.strftime("%Y-%m-%d")
+        if d in existing:
+            df.loc[idx, col] = existing[d]
+            kept.append(d)
+    return kept
 
 
 # ============================================================
@@ -700,6 +735,8 @@ if __name__ == "__main__":
     update_dtb3()
     if EOD_DROPPED:
         print(f"EOD：{len(EOD_DROPPED)} 個檔案的尾端未定案日線未寫入（下一次收盤後執行會補上）")
+    if KEPT_ON_MISSING:
+        print(f"缺值不覆蓋：{len(KEPT_ON_MISSING)} 個檔案保留既有有效收盤（Yahoo 該日回傳空值）")
     if LISTING_REFUSALS or refresh.blocks_publication:
         print("⛔⛔ listing_guard 拒絕以下台股入庫（未寫檔；本次以非零結束，Action 不會 commit）：")
         for t, st, why in LISTING_REFUSALS:
