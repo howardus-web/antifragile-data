@@ -2,7 +2,14 @@ import yfinance as yf
 import pandas as pd
 import os
 import sys
+import datetime as _dt
 import listing_guard
+import eod_eligibility
+
+# 2026-12-12（EOD eligibility）：整個 run 用同一個「現在」判斷哪些日線已定案；
+# 還沒收盤（＋緩衝）的那一根不寫入。行事曆不可用 → 下方 fail closed，整個 run 不 commit。
+RUN_NOW_UTC = _dt.datetime.now(_dt.timezone.utc)
+EOD_DROPPED = []      # (檔名, [被拿掉的日期])，只記錄、印出
 
 # 2026-10-17 WL-006：台股入庫被 listing_guard 拒絕的標的（不寫檔）。非空 → 最後非零結束，
 # Action 的 commit/push 步驟不會執行，既有 production CSV 原封不動。
@@ -91,6 +98,15 @@ def download_adj_close(ticker, folder):
         print("⚠ No data:", ticker)
         return
     df = df[["Close"]]            # auto_adjust=True → Close = Adjusted Close
+    # 2026-12-12：只保留已定案的日線（交易所 session 收盤＋緩衝已過）。尾端還在交易中的那一根
+    # 不寫入；下一次在收盤後執行時，整份重抓會自然寫入定案值（既有盤中列也會被覆蓋）。
+    df, dropped = eod_eligibility.drop_unfinal_rows(df, ticker, RUN_NOW_UTC)
+    if dropped:
+        print(f"  ↳ EOD：{ticker} 尚未定案的日期不寫入：{dropped}")
+        EOD_DROPPED.append((ticker, dropped))
+    if df.empty:
+        print("⚠ No final data:", ticker)
+        return
     df.rename(columns={"Close": "AdjClose"}, inplace=True)
     # 興櫃／上市資料語意防呆：台股標的（folder=="tw"）依已驗證官方上市日，
     # 把上市日之前的列砍掉（yfinance 對興櫃轉上市股回傳的是無接縫連續序列，
@@ -203,8 +219,11 @@ def update_twd_fx():
     try:
         df = yf.download("TWD=X", period="1mo", auto_adjust=True)
         added = 0
+        fx_final = eod_eligibility.last_final_date("TWD=X", RUN_NOW_UTC)
         for idx, row in df.iterrows():
             d = idx.strftime("%Y-%m-%d")
+            if d > fx_final:      # 2026-12-12：倫敦當天還沒結束的 FX 日線不當臨時值
+                continue
             if d not in rows and not pd.isna(row["Close"]):
                 rows[d] = str(float(row["Close"]))
                 added += 1
@@ -337,8 +356,11 @@ def update_contract_fx():
                 close = df["Close"]
                 if hasattr(close, "columns"):
                     close = close.iloc[:, 0]
+                fx_final = eod_eligibility.last_final_date(ticker, RUN_NOW_UTC)
                 for idx, v in close.items():
                     d = idx.strftime("%Y-%m-%d")
+                    if d > fx_final:  # 2026-12-12：倫敦當天還沒結束的 FX 日線不當暫補值
+                        continue
                     if d > last_off and d not in rows and not pd.isna(v) and float(v) > 0:
                         rows[d] = repr(float(v))
                         provisional.add(d)
@@ -654,6 +676,16 @@ def update_dtb3(api_get=None, env=None):
 
 
 if __name__ == "__main__":
+    # 2026-12-12：先確認收盤判斷可用（pinned exchange_calendars）。不可用 → 不下載、不寫任何檔，
+    # 非零結束，Action 不 commit（既有 repo 原封不動）。
+    try:
+        for _probe in ("QQQ", "IUES.L", "CSNDX.SW", "DBMFE.PA", "QBTL.TO", "0050.TW", "TWD=X"):
+            eod_eligibility.last_final_date(_probe, RUN_NOW_UTC)
+    except eod_eligibility.EodEligibilityError as e:
+        print(f"⛔⛔ EOD eligibility 無法判斷（{e}）——本次不更新任何價格，非零結束")
+        sys.exit(3)
+    print(f"EOD eligibility: {eod_eligibility.EOD_ELIGIBILITY_VERSION}; run now {RUN_NOW_UTC.isoformat()}; "
+          f"buffer {eod_eligibility.CLOSE_BUFFER_MINUTES} min")
     # 官方上市日刷新：抓得到且通過驗證才合併進 listing_dates_verified.json；
     # 抓不到／回應殘缺 → 沿用既有已驗證 cache（TWSE 暫時掛掉不影響日常更新）。
     refresh = listing_guard.refresh_cache(tracked=tickers_tw)
@@ -666,6 +698,8 @@ if __name__ == "__main__":
     update_twd_fx()
     update_contract_fx()
     update_dtb3()
+    if EOD_DROPPED:
+        print(f"EOD：{len(EOD_DROPPED)} 個檔案的尾端未定案日線未寫入（下一次收盤後執行會補上）")
     if LISTING_REFUSALS or refresh.blocks_publication:
         print("⛔⛔ listing_guard 拒絕以下台股入庫（未寫檔；本次以非零結束，Action 不會 commit）：")
         for t, st, why in LISTING_REFUSALS:
