@@ -2,11 +2,11 @@ Data Layer Summary (FULL matrix) — US
 ================================
 
 Master calendar : QQQ
-Trading days    : 6778
+Trading days    : 6779
 Master min date : 2000-01-03
-Master max date : 2026-12-14
-Matrix shape    : 6778 x 26
-NaN cells (info): 73971
+Master max date : 2026-12-15
+Matrix shape    : 6779 x 26
+NaN cells (info): 73993
 
 NOTE: NaN here is often normal (different start dates). Backtest layer should decide the valid common-start window.
 
@@ -20,6 +20,7 @@ Per-ticker MaxDate lag to master max (days) [larger = more stale]:
 - DBMF: 0
 - DBMFE: 0
 - DTLA: 0
+- EURUSD=X: 0
 - GLD: 0
 - HGER: 0
 - IEF: 0
@@ -31,19 +32,18 @@ Per-ticker MaxDate lag to master max (days) [larger = more stale]:
 - QQQ: 0
 - SPY: 0
 - TLT: 0
+- TWD=X: 0
 - UUP: 0
 - XLE: 0
 - XLP: 0
 - XLV: 0
-- EURUSD=X: -1
-- TWD=X: -1
 
 Top missing ratios in FULL matrix (often just late inception):
-- DBMFE: 94.01%
-- ALLW: 93.405%
-- CTA: 82.325%
-- HGER: 82.074%
-- QBTL: 73.901%
-- DBMF: 71.791%
-- DTLA: 68.693%
-- IUCS: 64.562%
+- DBMFE: 94.011%
+- ALLW: 93.406%
+- CTA: 82.328%
+- HGER: 82.077%
+- QBTL: 73.89%
+- DBMF: 71.795%
+- DTLA: 68.697%
+- IUCS: 64.567%

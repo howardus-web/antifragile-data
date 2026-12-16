@@ -4,8 +4,8 @@
   "in_dir": "us",
   "master_ticker": "QQQ",
   "master_min_date": "2000-01-03",
-  "master_max_date": "2026-12-14",
-  "master_trading_days": 6778,
+  "master_max_date": "2026-12-15",
+  "master_trading_days": 6779,
   "tickers": [
     "ALLW",
     "BRK-B",
@@ -36,11 +36,11 @@
   ],
   "matrix": {
     "path": "matrices/us/prices.parquet",
-    "rows": 6778,
+    "rows": 6779,
     "cols": 26,
     "min_date": "2000-01-03",
-    "max_date": "2026-12-14",
-    "nan_cells": 73971
+    "max_date": "2026-12-15",
+    "nan_cells": 73993
   },
   "month_ends": {
     "path": "matrices/us/calendar_month_ends.csv",
@@ -52,66 +52,66 @@
   "files": {
     "ALLW": {
       "file": "us/ALLW.csv",
-      "sha256": "2b69c4b5bca1b5d21ae28b641654b1274c8cd79f03ad8a30be40ee3a0104bfb1",
-      "rows": 447,
+      "sha256": "dbcd39e519ef4c6aab17a664fb3623518a0ac4abf3b0c6bf75497b5f192a0e61",
+      "rows": 448,
       "min_date": "2025-03-06",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "BRK-B": {
       "file": "us/BRK-B.csv",
-      "sha256": "b6f65fbb3ec920b2a4023542efc7146e5eeb16da5d10ad846c9c135e0c7ebd94",
-      "rows": 6778,
+      "sha256": "084cea915d2a6612dd7f8ead180f3ef06c79e6d08e6d8d94bc3e69b9c21cc38f",
+      "rows": 6779,
       "min_date": "2000-01-03",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "BTAL": {
       "file": "us/BTAL.csv",
-      "sha256": "3a289db2a83ada3bb66d34c4c9cf459a97a2d0223052e7b154dee7fdd73b6497",
-      "rows": 3836,
+      "sha256": "98839020d2059336ca1e0b8fd1c03382cea3b5401b5baf37c04f0775b3e1e09e",
+      "rows": 3837,
       "min_date": "2011-09-13",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "CADUSD=X": {
       "file": "us/CADUSD=X.csv",
-      "sha256": "14c0d473e5472f5a921f6feeb77d84da6ef850353e43098c43f23bd4fb7ff143",
-      "rows": 2482,
+      "sha256": "c298e06128564a67b8b51c94abed7367409c2be984ce76428e053377a8803815",
+      "rows": 2483,
       "min_date": "2017-01-03",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "CSNDX": {
       "file": "us/CSNDX.csv",
-      "sha256": "621bd9183154871202e163c87aaf906bf50290ee776c8fd6a71f8589638c6598",
-      "rows": 4241,
+      "sha256": "f60a59cb0caef84801e91492abca40eb874f092655971c0e8ef6d6e31bd69d96",
+      "rows": 4242,
       "min_date": "2010-01-26",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "CTA": {
       "file": "us/CTA.csv",
-      "sha256": "3dada9748eea40d3fe1af6a1a3d3c44978170e3971ed8e6b660a9ec147490dfb",
-      "rows": 1198,
+      "sha256": "3f2d6aa4a6b1beeebcd0c0a46d2d854cbeced4846c3e31ac60d111cf6a268b3d",
+      "rows": 1199,
       "min_date": "2022-03-08",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "DBMF": {
       "file": "us/DBMF.csv",
-      "sha256": "85bfda90988d966a51880c82d2008a636e63a4bbe6c10a71550f2d42528fd786",
-      "rows": 1912,
+      "sha256": "58d3df2d4c20ae7a3564f81b841bea309bd75da74f3087132cbf6598e68ce478",
+      "rows": 1913,
       "min_date": "2019-05-08",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "DBMFE": {
       "file": "us/DBMFE.csv",
-      "sha256": "c6fcf4a4cdcf4b4d2e6a89994d042146998888fd911f796807194e1b100b622b",
-      "rows": 418,
+      "sha256": "498d23bd0091fedd34b83fc3c304ddad77eb33c013dafd0d2ebcef96534b8477",
+      "rows": 419,
       "min_date": "2025-04-28",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "DTLA": {
       "file": "us/DTLA.csv",
-      "sha256": "44901167620b7e5f1daf9d2821162b60d9dc3a9e747d5944af9b587e13e68741",
-      "rows": 2174,
+      "sha256": "90647c94443b7b4648cae6809d531a185055f67a4213d5c0f4fe80543e1bd1a0",
+      "rows": 2175,
       "min_date": "2018-05-10",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "EURUSD=X": {
       "file": "us/EURUSD=X.csv",
@@ -122,80 +122,80 @@
     },
     "GLD": {
       "file": "us/GLD.csv",
-      "sha256": "10e09f2618291a88fe37b851b0be37c602bb6d50a60196e2db76fbf74db05a89",
-      "rows": 5552,
+      "sha256": "e4a63c4c84e55f98e75119b18a6711c9930e291a0f5516f312ea4f6fa5711b0d",
+      "rows": 5553,
       "min_date": "2004-11-18",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "HGER": {
       "file": "us/HGER.csv",
-      "sha256": "1888e775a525dac4fd85a41dbd40541c4a554db40cc889695a3847f6748180d9",
-      "rows": 1215,
+      "sha256": "e528d44d289ee45d00fe81eb1cee49ba455fccf7c4ff7dcb875a2d1c20ccdb94",
+      "rows": 1216,
       "min_date": "2022-02-10",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "IEF": {
       "file": "us/IEF.csv",
-      "sha256": "03ed67652140a160d0f68010808f1cc362d3c17510776e56866e4bee3b4fc519",
-      "rows": 6134,
+      "sha256": "6e2d156818a7e78ef9c48e2eaf88047d5a74f69cab12bf3204bcd3f7da456a31",
+      "rows": 6135,
       "min_date": "2002-07-30",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "IGLN": {
       "file": "us/IGLN.csv",
-      "sha256": "58d0e89331bd2100fc98d32b86c254fb782bb18f62a9bc6ee5a18e550f99c66d",
-      "rows": 3962,
+      "sha256": "af898074ee416654ad6e212d5eda0c31090c95621ee4f3a604cd525263cd35f2",
+      "rows": 3963,
       "min_date": "2011-04-08",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "IUCS": {
       "file": "us/IUCS.csv",
-      "sha256": "1ebde74f72fe538fd3e30b7b9462e89a078a05ae3a8f768ea5cf03c37f5ccb60",
-      "rows": 2459,
+      "sha256": "b569b7b721c683bec9b078e1041314d8f7d05d55c9c185c19310f7553ccf150e",
+      "rows": 2460,
       "min_date": "2017-03-22",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "IUES": {
       "file": "us/IUES.csv",
-      "sha256": "c2b16baa0381346708c2a9e1e7a935fd91b5c83a5a0be80da1354438ad7f3a0e",
-      "rows": 2796,
+      "sha256": "0881b362a47f0cac922fe084818c7dea535ab50dacb27f69ecd090c797f3ba2a",
+      "rows": 2797,
       "min_date": "2015-11-20",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "IUHC": {
       "file": "us/IUHC.csv",
-      "sha256": "e9706dd9fc43ea7f262505b13ced2c20e1df346aee245296ac997f1b7dea9be9",
-      "rows": 2796,
+      "sha256": "db2ded0c7786646e7414c4ddecd950d9580b76e120cf4cb8d3027ffc14ad15e3",
+      "rows": 2797,
       "min_date": "2015-11-20",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "QBTL": {
       "file": "us/QBTL.csv",
-      "sha256": "3eb4bc4cdc69c037fb54680672dbb8398f919aa1f0e916d4503887088e99fa45",
-      "rows": 1805,
+      "sha256": "2f50aa95343083b7233b18c9ad8b40c5bfd34aa5bc6d3d1dc7c01e74be897ddb",
+      "rows": 1806,
       "min_date": "2019-10-07",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "QQQ": {
       "file": "us/QQQ.csv",
-      "sha256": "e44a17ed1da3ddbd5960048905b01cc7950b510b8dbec51476485fbbe70b2032",
-      "rows": 6778,
+      "sha256": "70820bb052f44d6531aa52901963ebccc0e6dedc619c9e2eff8a4a1169dd0b0d",
+      "rows": 6779,
       "min_date": "2000-01-03",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "SPY": {
       "file": "us/SPY.csv",
-      "sha256": "edde1704b2c3eba7a03808d1b7965faaad0882a6211f2c911a0a9cdb74240b8a",
-      "rows": 6778,
+      "sha256": "f0f6346c7f831834d588027cdfdf104aa6a17df60d51b35411f7b6b98526f0f3",
+      "rows": 6779,
       "min_date": "2000-01-03",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "TLT": {
       "file": "us/TLT.csv",
-      "sha256": "785b05cf1dc39444b310b04b85a3156bf69fc48a3687b31fb46b5954d448d0a7",
-      "rows": 6134,
+      "sha256": "980bf0b68a2c4d9b0b78a98644f61bc7cd139aebfdb9f0f0192f88d9991d39dd",
+      "rows": 6135,
       "min_date": "2002-07-30",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "TWD=X": {
       "file": "us/TWD=X.csv",
@@ -206,31 +206,31 @@
     },
     "UUP": {
       "file": "us/UUP.csv",
-      "sha256": "9324925627f80319cd79a2a65850032449effcc9cffb50fe4362b2b74e75c475",
-      "rows": 4980,
+      "sha256": "9de5ebb23bb9f489deede2288f17e9b76f9469dec0fc6620d575feed2a27e1ca",
+      "rows": 4981,
       "min_date": "2007-03-01",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "XLE": {
       "file": "us/XLE.csv",
-      "sha256": "4a342826e8af99b8cea9eb91553f2953febcdfbe98841ca629503e0860acc672",
-      "rows": 6778,
+      "sha256": "5cbbbbdaf092188a3d937df121d727f80f9331abfdaa58328816af389d05344d",
+      "rows": 6779,
       "min_date": "2000-01-03",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "XLP": {
       "file": "us/XLP.csv",
-      "sha256": "729125ec266d3bd15b1fa8a9211dc70b9fc8b17b0607d159ea73cb4b2c798611",
-      "rows": 6778,
+      "sha256": "09718f12a31c26e9ea8d83d774c4e6b5161829653f1f2f5596ac80da2d252849",
+      "rows": 6779,
       "min_date": "2000-01-03",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     },
     "XLV": {
       "file": "us/XLV.csv",
-      "sha256": "2780fedde57cf3dbed2f5a9d33fa5bfbd24f97dff9b104dcfc9c3a50b77b9752",
-      "rows": 6778,
+      "sha256": "d545b3f7f0acf0ce9164ba4a4cce2622dedc6ab8920f928d313bef24b9afd39e",
+      "rows": 6779,
       "min_date": "2000-01-03",
-      "max_date": "2026-12-14"
+      "max_date": "2026-12-15"
     }
   }
 }
