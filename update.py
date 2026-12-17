@@ -5,6 +5,7 @@ import sys
 import datetime as _dt
 import listing_guard
 import eod_eligibility
+import ust_bill_rates
 
 # 2026-12-12（EOD eligibility）：整個 run 用同一個「現在」判斷哪些日線已定案；
 # 還沒收盤（＋緩衝）的那一根不寫入。行事曆不可用 → 下方 fail closed，整個 run 不 commit。
@@ -412,28 +413,31 @@ def update_contract_fx():
 
 
 # ============================================================
-# DTB3：FRED 3-Month Treasury Bill Secondary Market Rate, Discount Basis（MAS CDA sensor 的現金基準）
+# DTB3：3-Month Treasury Bill Secondary Market Rate, Discount Basis（MAS CDA sensor 的現金基準）
 # ============================================================
-# Production Data Contract（Owner 2026-12-06 核准 O2；2026-12-07 WL-017 Phase 3.1 改傳輸管道）：
-#   - 唯一來源＝FRED DTB3；沒有第二來源、不猜值、不退回其他供應商。
-#   - 本檔（每日 Action）走 FRED 正式 API（AUTHENTICATED_API）：GitHub runner 連 fredgraph CSV 會逾時
-#     （2026-12-06 run 47667293726）。MAS 月末 Step 0 的 price_patch 仍走公開 fredgraph CSV（PUBLIC_CSV）。
-#     兩條都是核准的 FRED 端點；MAS 讀取端（cda_rule.verify_dtb3_pair）只接受這兩個確切網址。
-#   - API 請求：series_id=DTB3、file_type=json、units=lin、sort_order=asc；不設 frequency（原生日頻）、
-#     不設 realtime_*／vintage（現行版本）、不設 observation_start/end（全歷史）；分頁直到筆數等於 count。
-#   - 金鑰只從環境變數 FRED_API_KEY 讀（GitHub Actions secret）；不寫死、不進 log、例外訊息、provenance、
-#     commit。缺金鑰 → 跟抓取失敗一樣：保留既有檔、印經過清理的警告。
-#   - 原樣保存：observation_date、百分比單位（discount basis）、原始數值、FRED 的空值列（API 的 "." →
-#     CSV 空欄位）一律不改、不補、不換算。數值以 fredgraph CSV 的發布寫法（兩位小數）呈現；API 若給出
-#     更多位的非零精度即拒絕，不四捨五入。修訂判斷以數值比較。
-#   - 放在 rates/DTB3.csv（不在 us/，不進股票價格矩陣；build_matrix.py 只掃 us/ 與 tw/）。
-#   - 每次整份重抓；通過結構驗證才覆寫。抓不到或驗證不過 → 保留既有檔、印警告、不讓整個
-#     Action 失敗（價格照常更新）；MAS 月末若因此缺所需觀測，會在 Step 0 向同一來源再抓一次，
-#     仍缺就 BLOCK。
-#   - rates/_dtb3_provenance.json 照實記錄端點、抓取方式、請求語意（不含金鑰）、抓取時間、雜湊、
-#     涵蓋範圍與相對前一份的修訂。
-DTB3_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTB3"           # PUBLIC_CSV（本檔不再使用；保留供對照）
-DTB3_API_ENDPOINT = "https://api.stlouisfed.org/fred/series/observations"      # AUTHENTICATED_API
+# Production Data Contract（Owner 2026-12-16 22:35 核准「DTB3 資料來源簡化」；取代 2026-12-06 O2 的 FRED 單一來源）：
+#   - 主來源＝美國財政部 Daily Treasury Bill Rates 的 13 週 bank discount，經 EODHD /api/ust/bill-rates
+#     （tenor 13WK、欄位 discount）。它與 FRED DTB3（H.15）是同一個公布數：2005-01-03 至 2026-12-14 共
+#     5,491 個共同觀測日完全相同；財政部當天公布，H.15／FRED 隔天轉載。
+#   - FRED DTB3 留作對照（本檔仍走 FRED 正式 API，金鑰 FRED_API_KEY）：抓不到、還沒發布都不影響更新；
+#     永遠不用 FRED 補財政部沒有的日期。
+#   - 整套規則只有一份實作：ust_bill_rates.refresh（本 repo 與 MAS corpus 各一份、逐位元相同）。MAS 月末
+#     Step 0 的 price_patch 呼叫同一個函式，所以上游與執行期寫出的位元組相同。
+#   - 既有的已確認數值不改寫；只在檔尾附加財政部的新觀測，兩個觀測之間沒有觀測的平日寫成空值列（與
+#     原序列的寫法相同）。不 forward fill、不設容忍區間。
+#   - 兩個來源不一致：檔案的值不動、記入 provenance（視窗移過去之後照舊保留）；MAS 的 wrapper 顯示 REVIEW，
+#     落在 CDA 感測所需觀測上時由 cda_rule BLOCK；沒有例外登記。
+#   - 沒有通過驗證的既有一組（CSV 與 provenance 的 sha256 對得上）時不寫、不重建歷史；歷史復原是明確的
+#     復原流程（從本 repo 的歷史還原最後一組有效的檔），不是每日更新的工作。
+#   - 金鑰只從環境變數讀（GitHub Actions secrets：EODHD_API_KEY、FRED_API_KEY）；不寫死、不進 log、例外
+#     訊息、provenance、commit。缺 EODHD 金鑰或抓取／驗證失敗 → 保留既有兩個檔、印經過清理的警告、
+#     不讓整個 Action 失敗（價格照常更新）；MAS 月末若因此缺所需觀測，Step 0 會再抓一次，仍缺就 BLOCK。
+#   - 放在 rates/DTB3.csv（schema 不變：observation_date,DTB3；百分比、discount basis、兩位小數）。
+#   - rates/_dtb3_provenance.json 照實記錄：provider US_TREASURY、distributor EODHD、端點、請求語意
+#     （不含金鑰）、哪些列承自先前的 FRED 檔、哪些列來自財政部、FRED 對照結果、抓取時間、雜湊。
+EODHD_API_KEY_ENV = ust_bill_rates.EODHD_API_KEY_ENV
+DTB3_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTB3"           # PUBLIC_CSV（本檔不使用）
+DTB3_API_ENDPOINT = "https://api.stlouisfed.org/fred/series/observations"      # AUTHENTICATED_API（FRED 對照用）
 DTB3_API_REQUEST = {"series_id": "DTB3", "file_type": "json", "units": "lin", "sort_order": "asc"}
 DTB3_API_PAGE_LIMIT = 100000                                                   # FRED API 單頁上限
 FRED_API_KEY_ENV = "FRED_API_KEY"
@@ -641,73 +645,63 @@ def _fetch_dtb3_api(api_get=None, env=None):
     return "\n".join(lines) + "\n", meta
 
 
-def update_dtb3(api_get=None, env=None):
-    """FRED DTB3 全歷史（FRED 正式 API）→ rates/DTB3.csv ＋ rates/_dtb3_provenance.json。
-    只在回應通過全部檢查時才取代既有檔；任何一項不過 → 既有兩個檔原封不動。
-      - 缺金鑰、HTTP 錯誤、逾時、回應不完整（筆數≠count）、語意不符 → 拒絕
-      - 結構錯誤、殘缺、非有限數值 → 拒絕
-      - 最後觀測日比既有檔早 → 拒絕
-      - 回應少了既有檔已有的觀測日 → 拒絕（不靜默丟掉已存的歷史）
-      - 同一天數值不同＝FRED 修訂 → 接受，逐筆記入 provenance
-    CSV 與 provenance 由 _replace_dtb3_pair 當成一組換上（失敗即還原舊的一組並驗證）；provenance 的
-    sha256 就是寫上去那份 CSV 的 sha256，MAS 讀取端會核對。回傳狀態字串（供測試；主程式不看）。
-    api_get / env 只供測試注入（模擬 API 回應與環境變數）。"""
+def update_dtb3(api_get=None, env=None, primary_get=None, now=None):
+    """rates/DTB3.csv ＋ rates/_dtb3_provenance.json 的每日更新（2026-12-16 起）。
+    主來源＝美國財政部 13 週 bank discount（經 EODHD）；FRED DTB3 只作對照。規則全部在
+    ust_bill_rates.refresh（與 MAS price_patch 共用）；本函式只負責備妥輸入與成對寫檔：
+      - 既有的一組（CSV＋provenance）雜湊對得上才當成基底；對不上或不存在 → 不寫、不重建（base_unavailable）
+      - EODHD 金鑰缺、抓取失敗、回應不完整或結構不對、回應比既有檔舊 → 不寫、既有兩個檔原封不動
+      - FRED 金鑰缺、抓不到、還沒發布 → 照常更新，provenance 記為對照無法取得／尚未發布
+      - 兩個來源不一致 → 檔案的值不動，逐筆記入 provenance，印警告
+    CSV 與 provenance 由 _replace_dtb3_pair 當成一組換上（失敗即還原舊的一組並驗證）。回傳狀態字串
+    （供測試；主程式不看）。api_get / env / primary_get / now 只供測試注入。"""
     os.makedirs("rates", exist_ok=True)
-    old_rows, old_error = {}, None
+    env = os.environ if env is None else env
+    fred_key = str(env.get(FRED_API_KEY_ENV, "") or "").strip()
+    eodhd_key = str(env.get(EODHD_API_KEY_ENV, "") or "").strip()
+    existing_text, existing_prov = None, None
     if os.path.exists(DTB3_PATH):
         try:
-            old_rows = dict(_parse_dtb3(open(DTB3_PATH, encoding="utf-8").read()))
+            raw = open(DTB3_PATH, "rb").read()
+            prov0 = json.loads(open(DTB3_PROVENANCE_PATH, encoding="utf-8").read())
+            if isinstance(prov0, dict) and prov0.get("sha256") == hashlib.sha256(raw).hexdigest():
+                existing_text, existing_prov = raw.decode("utf-8"), prov0
+            else:
+                print(f"⚠ 既有 {DTB3_PATH} 與 {DTB3_PROVENANCE_PATH} 的 sha256 對不上——不當成基底")
         except Exception as e:  # noqa: BLE001
-            old_error = str(e)
-            print(f"⚠ 既有 {DTB3_PATH} 無法解析（{e}）；若本次抓取成功會整份取代（記入 provenance）")
-    key = str((os.environ if env is None else env).get(FRED_API_KEY_ENV, "") or "").strip()
+            print(f"⚠ 既有 {DTB3_PATH}／provenance 讀不到（{type(e).__name__}）——不當成基底")
+    reference_text, reference_error = None, None
     try:
-        text, api_meta = _fetch_dtb3_api(api_get=api_get, env=env)
-        rows = _parse_dtb3(text)
-    except Exception as e:  # noqa: BLE001
-        print(f"⚠ DTB3（FRED API）抓取或驗證失敗：{_redact(e, key)} — 保留既有 {DTB3_PATH}，不覆寫")
-        return "fetch_or_validation_failed"
-    new = dict(rows)
-    if old_rows and max(new) < max(old_rows):
-        print(f"⚠ DTB3（FRED）回應的最後觀測日 {max(new)} 早於既有檔 {max(old_rows)} — 保留既有檔，不覆寫")
-        return "stale_response"
-    dropped = sorted(d for d in old_rows if d not in new)
-    if dropped:
-        print(f"⚠ DTB3（FRED）回應少了既有檔的 {len(dropped)} 個觀測日（例：{dropped[:3]}）— 保留既有檔，不覆寫")
-        return "history_dropped"
-    revisions = [{"date": d, "old": old_rows[d], "new": new[d]} for d in sorted(old_rows) if not _same_value(old_rows[d], new[d])]
-    body = DTB3_HEADER + "\n" + "".join(f"{d},{v}\n" for d, v in rows)
-    nonnull = [d for d, v in rows if v != ""]
-    prov = {
-        "series": "DTB3", "provider": "FRED", "live_acquisition": True, "source": DTB3_API_ENDPOINT,
-        "acquisition_method": "AUTHENTICATED_API",
-        "request": {**DTB3_API_REQUEST, "page_limit": DTB3_API_PAGE_LIMIT},
-        "request_semantics": "native daily frequency, current vintage, full history, no transformation "
-                             "(frequency / realtime / observation window parameters not set); credential not recorded",
-        "api_response": api_meta,
-        "units": "percent, discount basis (as published)",
-        "fetched_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
-        "rows": len(rows), "first_observation": rows[0][0], "last_observation": rows[-1][0],
-        "last_non_null_observation": nonnull[-1] if nonnull else None,
-        "null_rows": len(rows) - len(nonnull),
-        "writer": "data repo update.py update_dtb3()",
-        "revisions_vs_previous_file": revisions[-50:], "revision_count": len(revisions),
-    }
-    if old_error:
-        prov["previous_file_unparseable"] = old_error[:200]
-    status, reason = _replace_dtb3_pair(body.encode("utf-8"),
-                                        json.dumps(prov, indent=1, sort_keys=True, allow_nan=False).encode("utf-8"),
-                                        prov["sha256"])
-    if status != "ok":
-        print(f"⚠ DTB3 寫檔失敗：{reason} — " + ("既有兩個檔已還原，原封不動" if status == "write_failed"
-              else "還原也失敗；兩檔 sha256 對不上時 MAS 會拒用，直到下一次成功抓取"))
+        reference_text, _ = _fetch_dtb3_api(api_get=api_get, env=env)
+    except Exception as e:  # noqa: BLE001 — 對照來源永遠不是必要條件
+        reference_error = _redact(e, fred_key)[:200]
+    res = ust_bill_rates.refresh(
+        existing_text, existing_prov, eodhd_key, now or _dt.datetime.now(_dt.timezone.utc),
+        writer="data repo update.py update_dtb3()", http_get=primary_get,
+        reference_text=reference_text, reference_error=reference_error,
+        reference_info={"source": DTB3_API_ENDPOINT, "acquisition_method": "AUTHENTICATED_API"})
+    status = res["status"]
+    if status != ust_bill_rates.STATUS_REFRESHED:
+        print(f"⚠ DTB3（財政部經 EODHD）未更新：{status} — {ust_bill_rates.redact(res.get('reason'), eodhd_key)} "
+              f"— 保留既有 {DTB3_PATH}，不覆寫")
         return status
-    print(f"Saved: {DTB3_PATH}  ({len(rows)} rows, {rows[0][0]} → {rows[-1][0]}; "
-          f"last non-null {prov['last_non_null_observation']}; revisions vs previous: {len(revisions)})")
-    if revisions:
-        print(f"⚠ DTB3 有 {len(revisions)} 筆既有觀測被 FRED 修訂（已記入 {DTB3_PROVENANCE_PATH}）")
-    return "refreshed"
+    body, prov = res["body"], res["provenance"]
+    wstatus, reason = _replace_dtb3_pair(body.encode("utf-8"),
+                                         json.dumps(prov, indent=1, sort_keys=True, allow_nan=False).encode("utf-8"),
+                                         prov["sha256"])
+    if wstatus != "ok":
+        print(f"⚠ DTB3 寫檔失敗：{reason} — " + ("既有兩個檔已還原，原封不動" if wstatus == "write_failed"
+              else "還原也失敗；兩檔 sha256 對不上時 MAS 會拒用，直到下一次成功更新"))
+        return wstatus
+    ref = prov["reference_check"]
+    print(f"Saved: {DTB3_PATH}  ({prov['rows']} rows, {prov['first_observation']} → {prov['last_observation']}; "
+          f"appended from Treasury: {prov['appended_rows']}; FRED reference: {ref['status']}"
+          + (f" through {ref.get('reference_last_observation')}" if ref.get("reference_last_observation") else "")
+          + (f" ({ref.get('reason')})" if ref.get("status") == "unavailable" else "") + ")")
+    if res["unresolved_discrepancies"]:
+        print(f"⚠ DTB3：兩個來源有 {res['unresolved_discrepancies']} 筆未釐清的不一致（{res['unresolved_dates']}）"
+              f"——檔案的值沒有改寫，已記入 {DTB3_PROVENANCE_PATH}")
+    return status
 
 
 if __name__ == "__main__":
