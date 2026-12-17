@@ -1,20 +1,20 @@
 {
- "checksum": "cd0db309b1303d303e74ff9d5f5f1429d41e69a1e7a4f0fcf31f9081ac6fb164",
+ "checksum": "4cfff594203bc9500d0b2705914d7c115c416561eecd5e4380556590adf2b1b5",
  "conflicts": {
   "2482": {
    "cached": "2001-09-19",
-   "observed_at": "2026-12-16T09:30:11Z",
+   "observed_at": "2026-12-17T01:22:00Z",
    "official": "2001-09-17",
    "source": "twse_t187ap03_L"
   },
   "6133": {
    "cached": "2003-08-15",
-   "observed_at": "2026-12-16T09:30:11Z",
+   "observed_at": "2026-12-17T01:22:00Z",
    "official": "2003-08-25",
    "source": "twse_t187ap03_L"
   }
  },
- "generated_at": "2026-12-16T09:30:11Z",
+ "generated_at": "2026-12-17T01:22:00Z",
  "guard_version": "2.1",
  "listed_equities": {
   "1101": {
@@ -7556,23 +7556,23 @@
  "schema": "listing_guard_cache.v1",
  "sources": {
   "tpex_etf_filter": {
-   "retrieved_at": "2026-12-16T09:30:11Z",
-   "sha256": "91ee1046ff8707f4a0edaa26662e3dac49a21a44ec23d9013bd97982e70357f1",
+   "retrieved_at": "2026-12-17T01:22:00Z",
+   "sha256": "abc4d83a73d4b51b3df68cd944cd08bd746893e9a7566c1313dd8fb2986ac1bc",
    "url": "https://info.tpex.org.tw/api/etfFilter"
   },
   "twse_t187ap03_L": {
    "malformed_records": 0,
    "records": 1098,
-   "retrieved_at": "2026-12-16T09:30:11Z",
-   "sha256": "f3335eea891c3abd03797e257c137553f87ce55fe97fe3b2e3840ba4763fa56b",
+   "retrieved_at": "2026-12-17T01:22:00Z",
+   "sha256": "48b7e9f5f8a0106f6e9e757aadcb3f1aa4b9c434861dae52e82a4165d009fc32",
    "table_dates": [
-    "1151215"
+    "1151216"
    ],
    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"
   },
   "twse_t187ap47_L": {
-   "retrieved_at": "2026-12-16T09:30:11Z",
-   "sha256": "20caf50756c5e238bcd819e9023e8a0df31e419894436a8de33a3ffdd3ca195b",
+   "retrieved_at": "2026-12-17T01:22:00Z",
+   "sha256": "3cd54401dea2d5c4130c1c5752b392ffdcf4f72b1e18c876ef0b8a856d21d46b",
    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
   }
  }
