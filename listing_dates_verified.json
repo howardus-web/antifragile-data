@@ -1,20 +1,20 @@
 {
- "checksum": "db4a6f1b73c23ba02625b0ccb478228d15a6358e8017edcbcdc0ea8b32531365",
+ "checksum": "56a8b2ca093f843b3788db7885341ebb6cd0c893945a26603f6a57ad3082314e",
  "conflicts": {
   "2482": {
    "cached": "2001-09-19",
-   "observed_at": "2026-12-18T00:22:33Z",
+   "observed_at": "2026-12-18T00:30:48Z",
    "official": "2001-09-17",
    "source": "twse_t187ap03_L"
   },
   "6133": {
    "cached": "2003-08-15",
-   "observed_at": "2026-12-18T00:22:33Z",
+   "observed_at": "2026-12-18T00:30:48Z",
    "official": "2003-08-25",
    "source": "twse_t187ap03_L"
   }
  },
- "generated_at": "2026-12-18T00:22:33Z",
+ "generated_at": "2026-12-18T00:30:48Z",
  "guard_version": "2.1",
  "listed_equities": {
   "1101": {
@@ -7561,14 +7561,14 @@
  "schema": "listing_guard_cache.v1",
  "sources": {
   "tpex_etf_filter": {
-   "retrieved_at": "2026-12-18T00:22:33Z",
+   "retrieved_at": "2026-12-18T00:30:48Z",
    "sha256": "c1c16751c7860b1e72e2f93686ce9fc6a8ecf3d7a7ba2a3f620ad8a61ba00385",
    "url": "https://info.tpex.org.tw/api/etfFilter"
   },
   "twse_t187ap03_L": {
    "malformed_records": 0,
    "records": 1099,
-   "retrieved_at": "2026-12-18T00:22:33Z",
+   "retrieved_at": "2026-12-18T00:30:48Z",
    "sha256": "5bd9bb66a50cefcb2b07ee6424c76f23bda474e596abe2056d6a51933422bc46",
    "table_dates": [
     "1151217"
@@ -7576,7 +7576,7 @@
    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"
   },
   "twse_t187ap47_L": {
-   "retrieved_at": "2026-12-18T00:22:33Z",
+   "retrieved_at": "2026-12-18T00:30:48Z",
    "sha256": "1699d3bfbe9b4a540a8f480188587db3f50c4767b56b38fe45cd7200ac26f745",
    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
   }
