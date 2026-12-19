@@ -1,7 +1,7 @@
 {
  "acquisition_method": "EODHD_UST_BILL_RATES",
- "appended_first": null,
- "appended_rows": 0,
+ "appended_first": "2026-12-18",
+ "appended_rows": 1,
  "composition": {
   "inherited_from": {
    "acquisition_method": "AUTHENTICATED_API",
@@ -13,15 +13,15 @@
    "writer": "data repo update.py update_dtb3()"
   },
   "inherited_through": "2026-12-14",
-  "primary_rows": 3,
+  "primary_rows": 4,
   "primary_rows_from": "2026-12-15"
  },
  "distributor": "EODHD",
  "economic_series": "3-month Treasury bill secondary market rate, discount basis \u2014 the same published number as FRED DTB3 (H.15); the source of acquisition changed, the series did not",
- "fetched_at_utc": "2026-12-19T00:27:18Z",
+ "fetched_at_utc": "2026-12-19T23:52:23Z",
  "first_observation": "1954-01-04",
- "last_non_null_observation": "2026-12-17",
- "last_observation": "2026-12-17",
+ "last_non_null_observation": "2026-12-18",
+ "last_observation": "2026-12-18",
  "late_observations_filled": [],
  "live_acquisition": true,
  "module": "ust_bill_rates v1.0 (2026-12-17)",
@@ -37,8 +37,8 @@
  },
  "primary_response": {
   "2026": {
-   "rows_13wk": 241,
-   "total_rows": 1687
+   "rows_13wk": 242,
+   "total_rows": 1694
   }
  },
  "provider": "US_TREASURY",
@@ -47,7 +47,7 @@
   "compared": 19034,
   "mismatch_count": 0,
   "mismatches": [],
-  "pending_after_reference": 0,
+  "pending_after_reference": 1,
   "provider": "FRED",
   "reference_last_observation": "2026-12-17",
   "series": "DTB3 (H.15 Selected Interest Rates)",
@@ -64,9 +64,9 @@
   ]
  },
  "request_semantics": "13-week bank discount exactly as served (two decimals, percent); client-side tenor selection; credential not recorded",
- "rows": 19034,
+ "rows": 19035,
  "series": "DTB3",
- "sha256": "58bc75b8d6ec50ec2365e71993f82254d7275f1c35f9eb160dede1973976dcdd",
+ "sha256": "834c8385c0a788f5b274abc10a5dfd4dac2cb4bcc3cc6ef2972f8d0e6d960afa",
  "source": "https://eodhd.com/api/ust/bill-rates",
  "units": "percent, bank discount basis (as published)",
  "writer": "data repo update.py update_dtb3()"
