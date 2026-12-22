@@ -1,20 +1,20 @@
 {
- "checksum": "406660c0798e03a5062bf5df764bec36d6817e0b867509f7804ece0a822cb492",
+ "checksum": "c5d66fdfb5407aa225cb9e883b1e0a36171f6acf182e97ca1b5a6c2694e50abd",
  "conflicts": {
   "2482": {
    "cached": "2001-09-19",
-   "observed_at": "2026-12-21T00:23:14Z",
+   "observed_at": "2026-12-22T00:34:23Z",
    "official": "2001-09-17",
    "source": "twse_t187ap03_L"
   },
   "6133": {
    "cached": "2003-08-15",
-   "observed_at": "2026-12-21T00:23:14Z",
+   "observed_at": "2026-12-22T00:34:23Z",
    "official": "2003-08-25",
    "source": "twse_t187ap03_L"
   }
  },
- "generated_at": "2026-12-21T00:23:14Z",
+ "generated_at": "2026-12-22T00:34:23Z",
  "guard_version": "2.1",
  "listed_equities": {
   "1101": {
@@ -1365,11 +1365,6 @@
   "2313": {
    "at": "2026-10-17T04:56:01Z",
    "d": "1990-07-24",
-   "src": "twse_t187ap03_L"
-  },
-  "2314": {
-   "at": "2026-10-17T04:56:01Z",
-   "d": "1990-08-08",
    "src": "twse_t187ap03_L"
   },
   "2316": {
@@ -7576,28 +7571,34 @@
    "d": "2012-04-27",
    "retired_at": "2026-11-19T02:31:16Z",
    "src": "twse_t187ap03_L"
+  },
+  "2314": {
+   "at": "2026-10-17T04:56:01Z",
+   "d": "1990-08-08",
+   "retired_at": "2026-12-22T00:34:23Z",
+   "src": "twse_t187ap03_L"
   }
  },
  "schema": "listing_guard_cache.v1",
  "sources": {
   "tpex_etf_filter": {
-   "retrieved_at": "2026-12-21T00:23:14Z",
-   "sha256": "32248727d3d22afb51dbd5051bf35244a1fd8463bd4e4f16f0f58d0427a10083",
+   "retrieved_at": "2026-12-22T00:34:23Z",
+   "sha256": "7856d33ee3f8e02790314a9f7d68b9e61385ec65f69bfb8f8a065eb4626f9f0a",
    "url": "https://info.tpex.org.tw/api/etfFilter"
   },
   "twse_t187ap03_L": {
    "malformed_records": 0,
-   "records": 1102,
-   "retrieved_at": "2026-12-21T00:23:14Z",
-   "sha256": "d9128894c98e254e00f60c7633c2d89bd8446119ab0343bfa4deaca4cb3b549c",
+   "records": 1101,
+   "retrieved_at": "2026-12-22T00:34:23Z",
+   "sha256": "7d465408dc317b22b70a584301d17cb8ab869d283080385f6949aa7fb42b39ce",
    "table_dates": [
-    "1151220"
+    "1151221"
    ],
    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"
   },
   "twse_t187ap47_L": {
-   "retrieved_at": "2026-12-21T00:23:14Z",
-   "sha256": "343b89fdb7ce3d4ff816fac0161354835eb197b824d602124eb424a1ce4be6c3",
+   "retrieved_at": "2026-12-22T00:34:23Z",
+   "sha256": "a04b1aa2b534d9d335e5bfe4918c27688136fca5807f1e7dbdf60777efb55fbb",
    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap47_L"
   }
  }
