@@ -4,8 +4,8 @@
   "in_dir": "tw",
   "master_ticker": "0050.TW",
   "master_min_date": "2009-01-02",
-  "master_max_date": "2026-12-18",
-  "master_trading_days": 4397,
+  "master_max_date": "2026-12-23",
+  "master_trading_days": 4399,
   "tickers": [
     "0050.TW",
     "0053.TW",
@@ -160,11 +160,11 @@
   ],
   "matrix": {
     "path": "matrices/tw/prices.parquet",
-    "rows": 4397,
+    "rows": 4399,
     "cols": 150,
     "min_date": "2009-01-02",
-    "max_date": "2026-12-18",
-    "nan_cells": 114487
+    "max_date": "2026-12-23",
+    "nan_cells": 114660
   },
   "month_ends": {
     "path": "matrices/tw/calendar_month_ends.csv",
@@ -176,55 +176,55 @@
   "files": {
     "0050.TW": {
       "file": "tw/0050.TW.csv",
-      "sha256": "33bf000cc6d326c970dd3f31eef3cf7fb476b2227ccc8b468d98b6c023ca4aa1",
-      "rows": 4397,
+      "sha256": "78159f09c4a86436e3f7cf605f76fe2a0b9245580a19a9e3ce522ebad7b3b2fe",
+      "rows": 4399,
       "min_date": "2009-01-02",
-      "max_date": "2026-12-18"
+      "max_date": "2026-12-23"
     },
     "0053.TW": {
       "file": "tw/0053.TW.csv",
-      "sha256": "198a10c378bc0bdabf5734c0e48a0b671d768cf598393b0b79ddcae81bc6097d",
-      "rows": 4651,
+      "sha256": "3678e0b5c5fd2979f058858b4de31a585ae64152acd1125714275dc27201b013",
+      "rows": 4653,
       "min_date": "2008-01-02",
-      "max_date": "2026-12-18"
+      "max_date": "2026-12-23"
     },
     "0055.TW": {
       "file": "tw/0055.TW.csv",
-      "sha256": "c3c0a9ad548095f18b65d77ec9552166ace1793c64621cbc18bb265b0275228b",
-      "rows": 4651,
+      "sha256": "1391fce21f5f9f2618eb2da6aca0b27b714e4b6ab1950554ff9b8b4d42681b9c",
+      "rows": 4653,
       "min_date": "2008-01-02",
-      "max_date": "2026-12-18"
+      "max_date": "2026-12-23"
     },
     "2059.TW": {
       "file": "tw/2059.TW.csv",
-      "sha256": "803d8c2592813ef1a12ccbc466ec225ec13433ed9016257be1e54ece27c76320",
-      "rows": 4533,
+      "sha256": "fa703416256143cd2aa05961062ae5bb8e0ae081283f5e40251b3d861919e40d",
+      "rows": 4534,
       "min_date": "2008-06-25",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2008-06-25"
     },
     "2301.TW": {
       "file": "tw/2301.TW.csv",
-      "sha256": "d85302ed0d69af1772fe3f59005bd4da7e48c113f6da5fceb9396a92de5a4167",
-      "rows": 6705,
+      "sha256": "94396f2790d201f8a7ea609c6186b0b33f3ef4c676f99741196c3b6b59e28ead",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1995-11-17"
     },
     "2303.TW": {
       "file": "tw/2303.TW.csv",
-      "sha256": "a6819534fa29f056dc5191660e764b580edc8d98908382534d0adc8137a74015",
-      "rows": 6705,
+      "sha256": "d32cefec7da7d023ea2f445bd8a3e8483c600f83b3bee26f44bc3c2c7b7d87f1",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1985-07-16"
     },
     "2308.TW": {
       "file": "tw/2308.TW.csv",
-      "sha256": "f1bfcda55ba4549b1fb0f23bffe9de50b1d00de73088613465344f99d1f2cc4d",
-      "rows": 6705,
+      "sha256": "241c450671958f87d21e25173d6d0ba4199f14e42bcd21f30d69442796406dd6",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1988-12-19"
     },
     "2311.TW": {
@@ -236,10 +236,10 @@
     },
     "2313.TW": {
       "file": "tw/2313.TW.csv",
-      "sha256": "4b890d67486052060d38ecb454eda08d697547224e0d9bcdf2e573628cbbf2fa",
-      "rows": 6705,
+      "sha256": "88b6bb5931802f29926fe819017c4edfbd9bdd75ca5ddd34a8514c255aa3cbef",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1990-07-24"
     },
     "2315.TW": {
@@ -251,10 +251,10 @@
     },
     "2317.TW": {
       "file": "tw/2317.TW.csv",
-      "sha256": "66c475c841ccee7abb446a35e957dd3275b65151efbc59794cbbb2c8c53363e1",
-      "rows": 6706,
+      "sha256": "0a1ad01be48c2217af425b73ea3c1a0fce5836c6c786c3a1316906fec809d732",
+      "rows": 6707,
       "min_date": "2000-01-03",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1991-06-18"
     },
     "2323.TW": {
@@ -267,10 +267,10 @@
     },
     "2324.TW": {
       "file": "tw/2324.TW.csv",
-      "sha256": "43f825b652ae56b9e00a515edc6c1cf761ed3b18a56dc4c26ccd5fb1e14641f0",
-      "rows": 6705,
+      "sha256": "8487d5423a2eaa9adf68c44f8bd444eb9f328cdee143770b955e04f92816214d",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1992-02-18"
     },
     "2325.TW": {
@@ -282,10 +282,10 @@
     },
     "2327.TW": {
       "file": "tw/2327.TW.csv",
-      "sha256": "d9c47d673e3a4b74fbc838599913f6cc520611dca931f8ffc90a14890b95357c",
-      "rows": 6705,
+      "sha256": "57ec4dafa61865d584505bdab900aee8132a7bae4413a1bf58b2218357307213",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1993-10-22"
     },
     "2328.TW": {
@@ -298,10 +298,10 @@
     },
     "2330.TW": {
       "file": "tw/2330.TW.csv",
-      "sha256": "d639053a8a0603a01d6bc51a0ed238fe2d73ccb9afea7dbdda97411fa5c97a2f",
-      "rows": 6705,
+      "sha256": "6b01f30a7e0e6720355b031ecac4903f40bc939d2dd58da4795bb1e9e152c268",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1994-09-05"
     },
     "2332.TW": {
@@ -314,10 +314,10 @@
     },
     "2337.TW": {
       "file": "tw/2337.TW.csv",
-      "sha256": "fe20c31f78bac95a39b57f9b21b2eb411ba74565cfc9366780b91eeead046a6e",
-      "rows": 6705,
+      "sha256": "3858488d363df56426b545d9d1abd674034a11b18bf541b028266e7d6d23afa8",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1995-03-15"
     },
     "2342.TW": {
@@ -330,26 +330,26 @@
     },
     "2344.TW": {
       "file": "tw/2344.TW.csv",
-      "sha256": "64bf7785f8e5a298982cfa450f55e516758f0642549441b801adc911720c1576",
-      "rows": 6705,
+      "sha256": "49c6fb40be42752b908d4afd9a2ba45fac5fcafb4868b04ed7b3f9a7ed5ff77b",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1995-10-18"
     },
     "2345.TW": {
       "file": "tw/2345.TW.csv",
-      "sha256": "ba33787761c771a251cfe36e4951ac5755d9e56fe1c6929855b18694e2918175",
-      "rows": 6705,
+      "sha256": "1e4c28e15b62d51cf82c7da5d6ed291a7ae6fce815137cfda037c93cc1b3f935",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1995-11-15"
     },
     "2347.TW": {
       "file": "tw/2347.TW.csv",
-      "sha256": "ecd8607aa5ea9705f93fe8036e834aec26425e91a38d55d5026f9435147edddd",
-      "rows": 6705,
+      "sha256": "6ba7a8425ad8fe2d074b4af8bb7a83f38c8f93be3ac968305c65e65efb9782bc",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1995-12-13"
     },
     "2349.TW": {
@@ -401,26 +401,26 @@
     },
     "2356.TW": {
       "file": "tw/2356.TW.csv",
-      "sha256": "ab733f6aadd905ef6f3e2a842a5f76c93dec84ef4fcba15b35ebcd1e55cd2cc3",
-      "rows": 6705,
+      "sha256": "e222d2af66e7eb8fde32a0ce690a4260019e8c62abc58576b38697a95de0f7b8",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1996-11-13"
     },
     "2357.TW": {
       "file": "tw/2357.TW.csv",
-      "sha256": "d2f30a3d8dbfc7b08bb0cd947219152793bba627682caf07042c96d5ebf705c1",
-      "rows": 6705,
+      "sha256": "d6934f1ae0fce1f71b7f3691fa6c8bae34e10cfe49818de3a4854431546e82d0",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1996-11-14"
     },
     "2360.TW": {
       "file": "tw/2360.TW.csv",
-      "sha256": "f57a1013ec3440b221215937b26746ea4742e8e189d46b8542ea3ec81625d447",
-      "rows": 6705,
+      "sha256": "25812240f88d95ea79c605fd38dc704f318cd3ce466b42764c0fc4b4f8c4a741",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1996-12-21"
     },
     "2362.TW": {
@@ -433,10 +433,10 @@
     },
     "2368.TW": {
       "file": "tw/2368.TW.csv",
-      "sha256": "906d393ac7a0c05078e032709d5599a9a19ee53b9a01929079c3dc784ec3b3a3",
-      "rows": 6705,
+      "sha256": "5af01376be172d5778e4f1da76255288c8939145d65c156f641f234b5c6a2dff",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1998-03-09"
     },
     "2373.TW": {
@@ -457,10 +457,10 @@
     },
     "2376.TW": {
       "file": "tw/2376.TW.csv",
-      "sha256": "4a0f80792dda27683a44fe816be25119ff3c0d150dfe9c15dba95af5afbf4f45",
-      "rows": 6705,
+      "sha256": "5ff1375f1df98318c257721a559c671e8958e299d46212263f85d021701e0273",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1998-09-24"
     },
     "2377.TW": {
@@ -473,26 +473,26 @@
     },
     "2379.TW": {
       "file": "tw/2379.TW.csv",
-      "sha256": "b08970fe8e1db573fee888aaf994a122cdfe1c25d0607874705b8ed2bdbd9a49",
-      "rows": 6705,
+      "sha256": "4efa8d5f39f8cda1938baac7954a9e5144ab0e7ba3ec4d4c931afe4ad47832d0",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1998-10-26"
     },
     "2382.TW": {
       "file": "tw/2382.TW.csv",
-      "sha256": "c5fdda8075d3fa794afc28047a0293fc340a2818e9ca1784bd9fbcaaa2575cf0",
-      "rows": 6705,
+      "sha256": "8b9f208a33a98b05565e7c5bf1050f4faf629e949a38acc527440a68c4409e5e",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1999-01-08"
     },
     "2383.TW": {
       "file": "tw/2383.TW.csv",
-      "sha256": "2261c85ca06fc948aa260e3b5a188b3033bfe32024a794fa16667dd6bff54493",
-      "rows": 6705,
+      "sha256": "3ecd2b71a366491faf1e84c29f6a3b9b3b050c1c1e378ec034aea981bae43b48",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1998-11-27"
     },
     "2384.TW": {
@@ -504,10 +504,10 @@
     },
     "2385.TW": {
       "file": "tw/2385.TW.csv",
-      "sha256": "04681704727a16cc98016f74c49141856f65296115c2fdc1a7f7ac05fec1b206",
-      "rows": 6705,
+      "sha256": "70bef4c60064a46929321e1cc70ec5210ac7dd9268c334826819a8c433323a2d",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1999-01-05"
     },
     "2388.TW": {
@@ -536,10 +536,10 @@
     },
     "2395.TW": {
       "file": "tw/2395.TW.csv",
-      "sha256": "674257b87429e1d5890202901b97401f7275fc67bee3d72aa687f5eb2bbd65b2",
-      "rows": 6705,
+      "sha256": "b009f92142bf550452ec37ef111ece5c11ee3c9a5d54c78f19de690a7ed6029d",
+      "rows": 6706,
       "min_date": "2000-01-04",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "1999-12-13"
     },
     "2401.TW": {
@@ -559,26 +559,26 @@
     },
     "2404.TW": {
       "file": "tw/2404.TW.csv",
-      "sha256": "1bbdaffd6617d0ed2e417aacaa2fc4b9edab9c1a14a81b8757e13bb34c549ce4",
-      "rows": 6655,
+      "sha256": "f9d8f6ad4efdcfec7cb5d5abcaab5a3ee17058da7f36b22e2395d19ba5c1e0ab",
+      "rows": 6656,
       "min_date": "2000-03-14",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2000-03-14"
     },
     "2408.TW": {
       "file": "tw/2408.TW.csv",
-      "sha256": "0471862cf94ab5a8e1bceac8946feb35c0f09ccda718b2acab897837b284fddf",
-      "rows": 6542,
+      "sha256": "0a558feeef1e28a5c1d81eeee7076d630049f77856d7a48ff7d1e79063034215",
+      "rows": 6543,
       "min_date": "2000-08-18",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2000-08-17"
     },
     "2409.TW": {
       "file": "tw/2409.TW.csv",
-      "sha256": "9fd5f6001c02d288ec462a3f4932b469869dcb211f4b50dac5cbb9646bc507c7",
-      "rows": 6526,
+      "sha256": "ce289bf7ec300ead8b2bec00ba4e6b5ab8e74d2007f31ca77888115e12ee86e8",
+      "rows": 6527,
       "min_date": "2000-09-11",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2000-09-08"
     },
     "2411.TW": {
@@ -613,10 +613,10 @@
     },
     "2449.TW": {
       "file": "tw/2449.TW.csv",
-      "sha256": "b59cc59e46d03eb7217aa0b337020dcaf2642c73be267f2181d8264851750652",
-      "rows": 6353,
+      "sha256": "dd4d27fe330c148a13db417ed731bee7fa595f7d64bdde38d87cbbe397eebf6b",
+      "rows": 6354,
       "min_date": "2001-05-10",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2001-05-09"
     },
     "2450.TW": {
@@ -637,10 +637,10 @@
     },
     "2454.TW": {
       "file": "tw/2454.TW.csv",
-      "sha256": "a10dd4e37d50a0e5ec4f2f80f29aa0c445a3c6d5176dffc11241fa8ebd324a13",
-      "rows": 6301,
+      "sha256": "5a76d20de9206640657664911435f94e45b823b41cb10627b1896442378ad466",
+      "rows": 6302,
       "min_date": "2001-07-23",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2001-07-23"
     },
     "2456.TW": {
@@ -660,10 +660,10 @@
     },
     "2474.TW": {
       "file": "tw/2474.TW.csv",
-      "sha256": "f2851a0d81a77b630fcd66613f40ba2f214b7deef9a31722aa0b5f4dfb1def10",
-      "rows": 6261,
+      "sha256": "8ddf2f6084297599e85a6186f8d55e4dd4f32e66c0223029070030e9f2d46edd",
+      "rows": 6262,
       "min_date": "2001-09-17",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2001-09-17"
     },
     "2475.TW": {
@@ -715,10 +715,10 @@
     },
     "3008.TW": {
       "file": "tw/3008.TW.csv",
-      "sha256": "754dc8b7f6f5bbfd31b698caf567e6c38f7a12ae0a41441bdf0ece0b54c1b196",
-      "rows": 6136,
+      "sha256": "f5c4bc6310d898ddcc1f09f21af019c5c1d19e215fdc67ebef163790a454e789",
+      "rows": 6137,
       "min_date": "2002-03-11",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2002-03-11"
     },
     "3009.TW": {
@@ -730,10 +730,10 @@
     },
     "3017.TW": {
       "file": "tw/3017.TW.csv",
-      "sha256": "0c49868a331ba1a38aa021b944d8ac12d367a57726deb16e55766d0f271f9a05",
-      "rows": 5991,
+      "sha256": "ecaed7848d4579a94528adc7b561381db4789034171b0dea1478033b9f9f61e7",
+      "rows": 5992,
       "min_date": "2002-09-30",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2002-09-27"
     },
     "3019.TW": {
@@ -762,10 +762,10 @@
     },
     "3034.TW": {
       "file": "tw/3034.TW.csv",
-      "sha256": "79d422b44a872ac299f505e2bba41ee50ff90fa04accd771377a7812aa8053c7",
-      "rows": 6015,
+      "sha256": "4d2a51829d76b791be6b9e7cf2c6d9dc6b7fa52d0f862799c1b9f9bf86be1eaa",
+      "rows": 6016,
       "min_date": "2002-08-27",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2002-08-26"
     },
     "3035.TW": {
@@ -778,18 +778,18 @@
     },
     "3036.TW": {
       "file": "tw/3036.TW.csv",
-      "sha256": "6f49128f148d445b9b4275fdbe25f0d2012e0d34746e79cd1c344f516d32c5fb",
-      "rows": 6015,
+      "sha256": "926adb86e55dc77919d7d1bcad21fb2375c448fc6774ac254c065002c2b19690",
+      "rows": 6016,
       "min_date": "2002-08-27",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2002-08-26"
     },
     "3037.TW": {
       "file": "tw/3037.TW.csv",
-      "sha256": "74e90f614e8edd8e3846a10828cd562e36a394ca58e3dff857758dccabfdc58d",
-      "rows": 6016,
+      "sha256": "82a7948d1b5112f0871cbfce506523cea5047471164638db8bda8c184683796c",
+      "rows": 6017,
       "min_date": "2002-08-26",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2002-08-26"
     },
     "3041.TW": {
@@ -802,10 +802,10 @@
     },
     "3044.TW": {
       "file": "tw/3044.TW.csv",
-      "sha256": "c1979ca23c5f1fa68b4737689aa67f0e8d249d0e1bc76b9aab8c3dc37e6d6ef1",
-      "rows": 6015,
+      "sha256": "76615d7f14a75ac3f27af72022a7c57b52be5f62650955afa8e4dbec744e11af",
+      "rows": 6016,
       "min_date": "2002-08-27",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2002-08-26"
     },
     "3049.TW": {
@@ -842,18 +842,18 @@
     },
     "3189.TW": {
       "file": "tw/3189.TW.csv",
-      "sha256": "29ce15c6eaac7cb8209e488102dfc8215c0d94b2db9f87c4d47c82eb51a1821d",
-      "rows": 5446,
+      "sha256": "81d1243beed06bb5fdce706d039a09e54c6d0ac93448888a988b9862c7a026fe",
+      "rows": 5447,
       "min_date": "2004-11-01",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2004-11-01"
     },
     "3231.TW": {
       "file": "tw/3231.TW.csv",
-      "sha256": "e9f3c836657f0132ec3d9b25402f72e8bdaaa7b42af7a01a64de5990d735a887",
-      "rows": 5760,
+      "sha256": "88bc2c29fbebb87c32319b2298a11c80c61f02a7a0e3ab44fcf039beaa13a343",
+      "rows": 5761,
       "min_date": "2003-08-19",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2003-08-19"
     },
     "3367.TW": {
@@ -881,10 +881,10 @@
     },
     "3443.TW": {
       "file": "tw/3443.TW.csv",
-      "sha256": "9f24a89c5190e321f5cf3d5fca74a2c02f7225aa682a52971a31cf87aaddeb66",
-      "rows": 4934,
+      "sha256": "25b94e35714d16285a478fc07f568c465dc00b1ba5509663c4d69359bb77ed71",
+      "rows": 4935,
       "min_date": "2006-11-03",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2006-11-03"
     },
     "3474.TW": {
@@ -896,10 +896,10 @@
     },
     "3481.TW": {
       "file": "tw/3481.TW.csv",
-      "sha256": "f52005e3a7a4814db4ad15601ae5c37ed4f8c40eab97ec2dc8640abb309f3421",
-      "rows": 4942,
+      "sha256": "1c4750342cc80845b79f1313077264dc7bfeb7b125dfe16773d35f6d9b0eb447",
+      "rows": 4943,
       "min_date": "2006-10-24",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2006-10-24"
     },
     "3504.TW": {
@@ -934,10 +934,10 @@
     },
     "3533.TW": {
       "file": "tw/3533.TW.csv",
-      "sha256": "79bdedd7a35bb9f3184c58e4708e1aebad314defeab69bca347517de422be2c5",
-      "rows": 4665,
+      "sha256": "761220135b0d056ce1f6b02d3ec18a5bdad088d2a1c4bd7860861d8aae4d63e7",
+      "rows": 4666,
       "min_date": "2007-12-10",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2007-12-10"
     },
     "3576.TW": {
@@ -958,26 +958,26 @@
     },
     "3653.TW": {
       "file": "tw/3653.TW.csv",
-      "sha256": "6b0480387cd0c173a7cd152270aad9bc3026507faf7c385b1508d6d45533315a",
-      "rows": 4181,
+      "sha256": "37aafec6fb14f817e2e3adda1cba7ab06ab13b83c679291eb849420b58c8a326",
+      "rows": 4182,
       "min_date": "2009-11-18",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2009-11-18"
     },
     "3661.TW": {
       "file": "tw/3661.TW.csv",
-      "sha256": "e4c9aa9f319085a0453c259b150f23f278ac12bfde5de4ffa6c379a45c212afd",
-      "rows": 2959,
+      "sha256": "08fcac2bc7773e3bbd3f24552fd72a0df4605509019a9b39d3b0902e2009570f",
+      "rows": 2960,
       "min_date": "2014-10-28",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2014-10-28"
     },
     "3665.TW": {
       "file": "tw/3665.TW.csv",
-      "sha256": "963452de0f96bea2f51c0ee44be3b4a3b1676b0f42f244aae651950039de9de0",
-      "rows": 3830,
+      "sha256": "7e7309b4e6e3df8177b4613221312059ca5dd0e55441f798cba206ecda570f8b",
+      "rows": 3831,
       "min_date": "2011-04-21",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2011-04-21"
     },
     "3673.TW": {
@@ -1004,26 +1004,26 @@
     },
     "3702.TW": {
       "file": "tw/3702.TW.csv",
-      "sha256": "7f6a6f68ef783b80dd8f4f3436757dae1d2e340c63cf61c40e62ddf99939e767",
-      "rows": 5179,
+      "sha256": "562385bfcbf9dd10acd95a05ba6d99eb51efcf030375a083c273d5afb06b2cb4",
+      "rows": 5180,
       "min_date": "2005-11-09",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2005-11-09"
     },
     "3706.TW": {
       "file": "tw/3706.TW.csv",
-      "sha256": "2a1b477028d07125afa7425543cc08d762bc95195ed733a38e3012911cdbe6d7",
-      "rows": 3236,
+      "sha256": "e5083f9c507ee1fa1cc9b65b844e5ba6c09ebd59357369b7ca18c8b46d9d2e79",
+      "rows": 3237,
       "min_date": "2013-09-12",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2013-09-12"
     },
     "3711.TW": {
       "file": "tw/3711.TW.csv",
-      "sha256": "99bcce1c18c321e284f310b4f6e439d1537d44c8c47744b566ea14e02ced27f1",
-      "rows": 2105,
+      "sha256": "811015f5ad5ecb375a9b5ba4e133ecea12aee541ae15be5e35a30993c7a7fd30",
+      "rows": 2106,
       "min_date": "2018-04-30",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2018-04-30"
     },
     "3714.TW": {
@@ -1052,10 +1052,10 @@
     },
     "4938.TW": {
       "file": "tw/4938.TW.csv",
-      "sha256": "a67493047c27a7a1395521849ee9e2e8fa511c8a232bf8587f4d07002ca399b7",
-      "rows": 4035,
+      "sha256": "9f815d9b3f2d499878c1535d26b2215fd547b36bcdf3136d6e8915c6583adbb7",
+      "rows": 4036,
       "min_date": "2010-06-24",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2010-06-24"
     },
     "4943.TW": {
@@ -1068,10 +1068,10 @@
     },
     "4958.TW": {
       "file": "tw/4958.TW.csv",
-      "sha256": "74a372fda2914a357d461b49aaab86311aca2a7986f670eb8bd327183d3ac27a",
-      "rows": 3657,
+      "sha256": "96dcfd9c4e049881cfdbb4761b2d9130ce243a662f2b952c937132efadcd746b",
+      "rows": 3658,
       "min_date": "2011-12-26",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2011-12-26"
     },
     "4960.TW": {
@@ -1092,10 +1092,10 @@
     },
     "5269.TW": {
       "file": "tw/5269.TW.csv",
-      "sha256": "03afaa2c16936bcd2bce9c89a7f09701cfb034b7c7bbe13cd8335ca4902c1600",
-      "rows": 3417,
+      "sha256": "2770edef8663f47da0ba27d0ce2743dd02248e292e4f6ba57f828a6d1c73376f",
+      "rows": 3418,
       "min_date": "2012-12-12",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2012-12-12"
     },
     "6116.TW": {
@@ -1108,10 +1108,10 @@
     },
     "6139.TW": {
       "file": "tw/6139.TW.csv",
-      "sha256": "11aaf0a786e55e99f4c2d929dca142562e9ed2e7dc131cf49b0869ab68a97fef",
-      "rows": 5756,
+      "sha256": "33a095d1deb46fad17d3b3663f56f8cca95b9d7088b1ce66b195fc6fd69c4be3",
+      "rows": 5757,
       "min_date": "2003-08-25",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2003-08-25"
     },
     "6153.TW": {
@@ -1140,10 +1140,10 @@
     },
     "6239.TW": {
       "file": "tw/6239.TW.csv",
-      "sha256": "6eb9e20f5d43ad0e9a67e913d87b505f6e1ab00879407567efa62e78f1f618ec",
-      "rows": 5441,
+      "sha256": "69a5a9d311981dbca7064be5d056c10d226c250735364e9c7c94c34710617031",
+      "rows": 5442,
       "min_date": "2004-11-08",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2004-11-08"
     },
     "6269.TW": {
@@ -1203,18 +1203,18 @@
     },
     "6415.TW": {
       "file": "tw/6415.TW.csv",
-      "sha256": "57c4c24854425e2385480a5eecfcccd2624b88c7badffc80302dbec353d75810",
-      "rows": 3174,
+      "sha256": "4e9f98f795dde3860cc4b5203e9ac6577dcc4c45b6cade6ccd250f5875319b83",
+      "rows": 3175,
       "min_date": "2013-12-12",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2013-12-12"
     },
     "6442.TW": {
       "file": "tw/6442.TW.csv",
-      "sha256": "648ad283528d7aad5b2d8fc75d9f8998b9346fe41e5edaf7c0255711619acc66",
-      "rows": 2787,
+      "sha256": "758637b4728e9dca3eb19c0ad5a459afe9f3d375844491641643a948e93c49eb",
+      "rows": 2788,
       "min_date": "2015-07-14",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2015-07-14"
     },
     "6456.TW": {
@@ -1227,10 +1227,10 @@
     },
     "6515.TW": {
       "file": "tw/6515.TW.csv",
-      "sha256": "59c77b374bf9468bc2b7029d4ef49eccc3ed3ef1645e76266ff5d62110549185",
-      "rows": 1436,
+      "sha256": "df7350d1558e8028c46920faeec91fb1329d730d224825c74ee19d4b5eb21752",
+      "rows": 1437,
       "min_date": "2021-01-20",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2021-01-20"
     },
     "6526.TW": {
@@ -1251,10 +1251,10 @@
     },
     "6669.TW": {
       "file": "tw/6669.TW.csv",
-      "sha256": "19a95ef8ac214e0d19e24eb477af9227102110537b5b1208ad10ce857e3cd8b0",
-      "rows": 1883,
+      "sha256": "4f29645dced62e4526f02a490940e5c819d26ccf289220aaafaa3ff9928bf33c",
+      "rows": 1884,
       "min_date": "2019-03-27",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2019-03-27"
     },
     "6719.TW": {
@@ -1267,42 +1267,42 @@
     },
     "6770.TW": {
       "file": "tw/6770.TW.csv",
-      "sha256": "8cd82c02c81bb7fa2bc3ebf313b4e913c3a207096a9b29300d632d7ef7ce4d52",
-      "rows": 1224,
+      "sha256": "bb2cf8d586577e716788b5d3df403276a0ea51308c3e6c64e2add3600d9182d6",
+      "rows": 1225,
       "min_date": "2021-12-06",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2021-12-06"
     },
     "6781.TW": {
       "file": "tw/6781.TW.csv",
-      "sha256": "65b94bd6dfaef332d4433bfeeaa90e9fb7f27a56362bc70cb0ded3123f5ac30c",
-      "rows": 1401,
+      "sha256": "359570f3be6ece3037e90d0b86b949e8b9e8bd39bc560d2c43246eaff5ee88ce",
+      "rows": 1402,
       "min_date": "2021-03-22",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2021-03-22"
     },
     "6789.TW": {
       "file": "tw/6789.TW.csv",
-      "sha256": "4c1928c280cd7ac8d61ea4f284c2a32880edf67aaa717c8c24963c6354bb8ffd",
-      "rows": 1089,
+      "sha256": "e90f0b068cf57603588486d70584afed7a56b6276523bc0cbddfff2946068336",
+      "rows": 1090,
       "min_date": "2022-06-30",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2022-06-30"
     },
     "6805.TW": {
       "file": "tw/6805.TW.csv",
-      "sha256": "31efc9e1622369ac92700bcfc1f5fd58c1ee2a041d477b5f3d5ce66047f328ae",
-      "rows": 757,
+      "sha256": "9abe977169cb35d3e32b9dec3aaf82087d2f2a6459bc2acbe6cfe96e8011530a",
+      "rows": 758,
       "min_date": "2023-11-09",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2023-11-09"
     },
     "7769.TW": {
       "file": "tw/7769.TW.csv",
-      "sha256": "ec547c7db0fc5de3ee77a93f5ca57fbe32c0f3945e0bf553d34ad5a482870f9c",
-      "rows": 260,
+      "sha256": "358b21e3f3ae320d8a8b2c533610730fa9992cfdce9cabdaca4a595a306fd3af",
+      "rows": 261,
       "min_date": "2025-11-27",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2025-11-27"
     },
     "8008.TW": {
@@ -1314,10 +1314,10 @@
     },
     "8046.TW": {
       "file": "tw/8046.TW.csv",
-      "sha256": "817cc38f2647409107936c6e26184df04b51e35ad70f2b59faf80a0f49a12d2f",
-      "rows": 5080,
+      "sha256": "f489fb862504cb4f3ec9a9e58dc0cf28007c80d5f65b04623b478842c0015ba5",
+      "rows": 5081,
       "min_date": "2006-04-07",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2006-04-07"
     },
     "8078.TW": {
@@ -1345,10 +1345,10 @@
     },
     "8210.TW": {
       "file": "tw/8210.TW.csv",
-      "sha256": "c609323f83f324928bf52d04ba681aaef794d9f87cf46f4742e5b9c7bc4eb1ea",
-      "rows": 3674,
+      "sha256": "43a282f6a62f284e81bf5b0f04f59900b56c9c5a8fbb120ceceeda36fd073416",
+      "rows": 3675,
       "min_date": "2011-12-01",
-      "max_date": "2026-12-22",
+      "max_date": "2026-12-23",
       "listing_date": "2011-12-01"
     }
   }
