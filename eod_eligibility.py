@@ -25,7 +25,7 @@ from __future__ import annotations
 import datetime as _dt
 from typing import Dict, Iterable, List, Optional, Tuple
 
-EOD_ELIGIBILITY_VERSION = "eod_eligibility v1.0 (2026-12-12 CANDIDATE)"
+EOD_ELIGIBILITY_VERSION = "eod_eligibility v1.1 (2026-12-24 CANDIDATE: + recent_final_sessions)"
 CALENDAR_PACKAGE = "exchange_calendars"
 CALENDAR_PINNED_VERSION = "4.13.2"
 # 收盤後的緩衝：交易所收盤（含收盤競價）後，資料供應商的日線通常要幾分鐘到幾十分鐘才定案。
@@ -123,6 +123,29 @@ def last_final_date(yahoo_ticker: str, now, buffer_minutes: int = CLOSE_BUFFER_M
                 return s
         d -= _dt.timedelta(days=1)
     raise EodEligibilityError(f"{yahoo_ticker}: no closed {venue} session within 30 days before {cut.isoformat()}")
+
+
+def recent_final_sessions(yahoo_ticker: str, now, n: int, buffer_minutes: int = CLOSE_BUFFER_MINUTES) -> List[str]:
+    """最近 n 個已定案的正式交易日（ISO，升冪），只看該代號所屬交易所的行事曆，與任何價格檔無關（v1.1，2026-12-24）。
+    「哪幾天應該有價」不得由價格檔自己投票：整批檔案同一天一起缺時，投票會把那天當成休市（2026-12-22 的事故）。"""
+    venue = venue_of(yahoo_ticker)
+    if venue == FX_VENUE:
+        raise EodEligibilityError(f"{yahoo_ticker}: FX has no exchange session calendar")
+    d = _dt.date.fromisoformat(last_final_date(yahoo_ticker, now, buffer_minutes))
+    out: List[str] = []
+    for _ in range(int(n) * 3 + 30):
+        if len(out) >= int(n):
+            break
+        s = d.isoformat()
+        try:
+            if _calendar(venue, d.year).is_session(s):
+                out.append(s)
+        except EodEligibilityError:
+            raise
+        except Exception as e:  # noqa: BLE001
+            raise EodEligibilityError(f"{venue} {s}: calendar lookup failed: {e}") from e
+        d -= _dt.timedelta(days=1)
+    return sorted(out)
 
 
 def is_final(yahoo_ticker: str, date_str: str, now, buffer_minutes: int = CLOSE_BUFFER_MINUTES) -> bool:

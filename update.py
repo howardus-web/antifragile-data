@@ -11,6 +11,9 @@ import ust_bill_rates
 # 還沒收盤（＋緩衝）的那一根不寫入。行事曆不可用 → 下方 fail closed，整個 run 不 commit。
 RUN_NOW_UTC = _dt.datetime.now(_dt.timezone.utc)
 EOD_DROPPED = []      # (檔名, [被拿掉的日期])，只記錄、印出
+RESTORED_ROWS = []    # (代號, [Yahoo 整列沒回傳、保留既有有效收盤的日期])，只記錄、印出（2026-12-24）
+RESTORE_WINDOW_SESSIONS = 15   # 與 MAS price_patch／data_refresh 的檢查窗相同
+RESTORE_BASIS_TOLERANCE = 1e-4 # 前一個共同日期的新舊值相差超過這個比例＝還原基準變了（除息／分割），不沿用舊值
 KEPT_ON_MISSING = []  # (代號, [Yahoo 回傳空值、保留既有有效收盤的日期])，只記錄、印出
 
 # 2026-10-17 WL-006：台股入庫被 listing_guard 拒絕的標的（不寫檔）。非空 → 最後非零結束，
@@ -130,14 +133,17 @@ def download_adj_close(ticker, folder):
     if kept:
         print(f"  ↳ Yahoo 回傳空值，保留既有有效收盤：{kept}")
         KEPT_ON_MISSING.append((ticker, kept))
+    # 2026-12-24：Yahoo 也會「整列不回傳」已定案的交易日（連空值都沒有），整份重寫同樣會把既有的有效收盤抹掉。
+    df, restored = _restore_dropped_rows(df, f"{folder}/{save_name}.csv", ticker, kept)
+    if restored:
+        print(f"  ↳ Yahoo 沒有回傳這些交易日，保留既有有效收盤：{restored}")
+        RESTORED_ROWS.append((ticker, restored))
     df.to_csv(f"{folder}/{save_name}.csv")
     print("Saved:", folder, save_name)
 
 
-def _keep_existing_on_missing(df, path):
-    """df（單欄 AdjClose，DatetimeIndex）裡為空的日期，若既有檔案同一日期是正的有限數，就填回既有值。回傳填回的日期。"""
-    if not os.path.exists(path) or df is None or len(df) == 0:
-        return []
+def _existing_valid_closes(path):
+    """既有檔案裡正的有限數：{日期: 收盤}。"""
     existing = {}
     with open(path, encoding="utf-8") as f:
         for i, line in enumerate(f):
@@ -151,14 +157,65 @@ def _keep_existing_on_missing(df, path):
                     continue
                 if v > 0 and v != float("inf"):
                     existing[p[0][:10]] = v
+    return existing
+
+
+def _basis_unchanged(new, existing, d, kept=()):
+    """d 之前最近一個「新下載與既有檔案都有效」的日期，兩邊的值是否相同（RESTORE_BASIS_TOLERANCE）。不同＝還原基準變了
+    （除息／分割後 Yahoo 重算整段歷史），既有值不能接進新序列。沒有可比的日期＝無法證明 → False。
+    kept＝剛由既有檔填回的日期，本身就是舊值，不能拿來作證。兩條保留既有值的路徑共用這一個判斷。"""
+    common = [x for x in new if x < d and x in existing and x not in kept]
+    if not common:
+        return False, None
+    p = max(common)
+    return abs(new[p] / existing[p] - 1.0) <= RESTORE_BASIS_TOLERANCE, p
+
+
+def _keep_existing_on_missing(df, path):
+    """df（單欄 AdjClose，DatetimeIndex）裡為空的日期，若既有檔案同一日期是正的有限數、且還原基準沒變，就填回既有值。
+    基準變了就留空（MAS 端會補值或 REVIEW），不把舊基準的價格接進新序列。回傳填回的日期。"""
+    if not os.path.exists(path) or df is None or len(df) == 0:
+        return []
+    existing = _existing_valid_closes(path)
     col = df.columns[0]
+    new = {i.strftime("%Y-%m-%d"): float(v) for i, v in df[col].dropna().items()}
     kept = []
     for idx in df.index[df[col].isna()]:
         d = idx.strftime("%Y-%m-%d")
-        if d in existing:
-            df.loc[idx, col] = existing[d]
-            kept.append(d)
+        if d not in existing:
+            continue
+        ok, p = _basis_unchanged(new, existing, d)
+        if not ok:
+            print(f"  ⚠ {path} {d}：Yahoo 回傳空值，但還原基準已改變或無法比對（{p}），不沿用既有值")
+            continue
+        df.loc[idx, col] = existing[d]
+        kept.append(d)
     return kept
+
+
+def _restore_dropped_rows(df, path, ticker, kept=()):
+    """最近 RESTORE_WINDOW_SESSIONS 個已定案的正式交易日裡，新下載整列不見、而既有檔案同一日期是正的有限數 → 保留既有值。
+    只在新下載第一天之後（不動 listing_guard 砍掉的上市前資料）、該代號所屬交易所的交易日、還原基準沒變時才保留；
+    kept＝剛由既有檔填回的日期，不能拿來驗還原基準（它就是舊值）。不發明任何值，不碰既有檔案也沒有的日期（那是 MAS 端 REVIEW／備援的事）。回傳 (df, 保留的日期)。"""
+    if not os.path.exists(path) or df is None or len(df) == 0:
+        return df, []
+    existing = _existing_valid_closes(path)
+    col = df.columns[0]
+    new = {i.strftime("%Y-%m-%d"): float(v) for i, v in df[col].dropna().items()}
+    have = {i.strftime("%Y-%m-%d") for i in df.index}
+    if not new:
+        return df, []
+    restored = []
+    for d in eod_eligibility.recent_final_sessions(ticker, RUN_NOW_UTC, RESTORE_WINDOW_SESSIONS):
+        if d in have or d not in existing or d <= min(have):
+            continue
+        ok, p = _basis_unchanged(new, existing, d, kept)
+        if not ok:
+            print(f"  ⚠ {ticker} {d}：Yahoo 沒有回傳，但還原基準已改變或無法比對（{p}），不沿用既有值")
+            continue
+        df.loc[pd.Timestamp(d), col] = existing[d]
+        restored.append(d)
+    return (df.sort_index(), restored) if restored else (df, [])
 
 
 # ============================================================
@@ -731,6 +788,8 @@ if __name__ == "__main__":
         print(f"EOD：{len(EOD_DROPPED)} 個檔案的尾端未定案日線未寫入（下一次收盤後執行會補上）")
     if KEPT_ON_MISSING:
         print(f"缺值不覆蓋：{len(KEPT_ON_MISSING)} 個檔案保留既有有效收盤（Yahoo 該日回傳空值）")
+    if RESTORED_ROWS:
+        print(f"整列缺失不覆蓋：{len(RESTORED_ROWS)} 個檔案保留既有有效收盤（Yahoo 沒有回傳該交易日）")
     if LISTING_REFUSALS or refresh.blocks_publication:
         print("⛔⛔ listing_guard 拒絕以下台股入庫（未寫檔；本次以非零結束，Action 不會 commit）：")
         for t, st, why in LISTING_REFUSALS:
