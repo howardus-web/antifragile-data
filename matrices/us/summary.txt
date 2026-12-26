@@ -6,7 +6,7 @@ Trading days    : 6786
 Master min date : 2000-01-03
 Master max date : 2026-12-24
 Matrix shape    : 6786 x 26
-NaN cells (info): 73991
+NaN cells (info): 73985
 
 NOTE: NaN here is often normal (different start dates). Backtest layer should decide the valid common-start window.
 
@@ -39,11 +39,11 @@ Per-ticker MaxDate lag to master max (days) [larger = more stale]:
 - XLV: 0
 
 Top missing ratios in FULL matrix (often just late inception):
-- DBMFE: 93.929%
+- DBMFE: 93.914%
 - ALLW: 93.295%
 - CTA: 82.228%
 - HGER: 81.978%
 - QBTL: 73.814%
 - DBMF: 71.706%
-- DTLA: 68.656%
-- IUCS: 64.53%
+- DTLA: 68.641%
+- IUCS: 64.515%
