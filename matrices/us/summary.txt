@@ -6,12 +6,11 @@ Trading days    : 6787
 Master min date : 2000-01-03
 Master max date : 2026-12-28
 Matrix shape    : 6787 x 26
-NaN cells (info): 73986
+NaN cells (info): 73985
 
 NOTE: NaN here is often normal (different start dates). Backtest layer should decide the valid common-start window.
 
 Per-ticker MaxDate lag to master max (days) [larger = more stale]:
-- CADUSD=X: 4
 - DTLA: 4
 - IGLN: 4
 - IUCS: 4
@@ -21,6 +20,7 @@ Per-ticker MaxDate lag to master max (days) [larger = more stale]:
 - ALLW: 0
 - BRK-B: 0
 - BTAL: 0
+- CADUSD=X: 0
 - CSNDX: 0
 - CTA: 0
 - DBMF: 0
