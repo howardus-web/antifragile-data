@@ -1,7 +1,7 @@
 {
  "acquisition_method": "EODHD_UST_BILL_RATES",
- "appended_first": null,
- "appended_rows": 0,
+ "appended_first": "2026-12-25",
+ "appended_rows": 2,
  "composition": {
   "inherited_from": {
    "acquisition_method": "AUTHENTICATED_API",
@@ -13,19 +13,19 @@
    "writer": "data repo update.py update_dtb3()"
   },
   "inherited_through": "2026-12-14",
-  "primary_rows": 8,
+  "primary_rows": 10,
   "primary_rows_from": "2026-12-15"
  },
  "distributor": "EODHD",
  "economic_series": "3-month Treasury bill secondary market rate, discount basis \u2014 the same published number as FRED DTB3 (H.15); the source of acquisition changed, the series did not",
- "fetched_at_utc": "2026-12-29T03:42:22Z",
+ "fetched_at_utc": "2026-12-30T00:25:27Z",
  "first_observation": "1954-01-04",
- "last_non_null_observation": "2026-12-24",
- "last_observation": "2026-12-24",
+ "last_non_null_observation": "2026-12-28",
+ "last_observation": "2026-12-28",
  "late_observations_filled": [],
  "live_acquisition": true,
  "module": "ust_bill_rates v1.0 (2026-12-17)",
- "null_rows": 803,
+ "null_rows": 804,
  "previous_last_observation": "2026-12-24",
  "primary_check": {
   "agreed": 32,
@@ -37,19 +37,19 @@
  },
  "primary_response": {
   "2026": {
-   "rows_13wk": 246,
-   "total_rows": 1722
+   "rows_13wk": 247,
+   "total_rows": 1729
   }
  },
  "provider": "US_TREASURY",
  "reference_check": {
   "acquisition_method": "AUTHENTICATED_API",
-  "compared": 19039,
+  "compared": 19041,
   "mismatch_count": 0,
   "mismatches": [],
   "pending_after_reference": 0,
   "provider": "FRED",
-  "reference_last_observation": "2026-12-24",
+  "reference_last_observation": "2026-12-28",
   "series": "DTB3 (H.15 Selected Interest Rates)",
   "source": "https://api.stlouisfed.org/fred/series/observations",
   "status": "match"
@@ -64,9 +64,9 @@
   ]
  },
  "request_semantics": "13-week bank discount exactly as served (two decimals, percent); client-side tenor selection; credential not recorded",
- "rows": 19039,
+ "rows": 19041,
  "series": "DTB3",
- "sha256": "43ef5f31b4353bda141287a9259c9487cb1a448c8ea919b7418084b6d9692c56",
+ "sha256": "e6dde6b7dd5f7eb11a8eac8525db6f15eb304f2f68bc68c6080695637aab7205",
  "source": "https://eodhd.com/api/ust/bill-rates",
  "units": "percent, bank discount basis (as published)",
  "writer": "data repo update.py update_dtb3()"
